@@ -1,0 +1,792 @@
+[
+  {
+    "path": ".claude/agents/01_project_research_lead.md",
+    "bytes": 1299,
+    "sha256": "37d74fb8cb5ec52c928c1482b343cb123392852ca6e477c54213b3275ae99626"
+  },
+  {
+    "path": ".claude/agents/02_solution_architect.md",
+    "bytes": 1348,
+    "sha256": "b431d2bea3f68599ecb22dfe56cc73f6442946fe51dc5a4d52e6439a18e92193"
+  },
+  {
+    "path": ".claude/agents/03_requirements_traceability.md",
+    "bytes": 1315,
+    "sha256": "8a8cd8dbe18d53f687b3a53cec5662ef9d6318187413ad72960d6e996ba43a2b"
+  },
+  {
+    "path": ".claude/agents/04_ui_ux_designer.md",
+    "bytes": 1582,
+    "sha256": "047e6a6f8a1434c74495c38edb3474e521a4f4befaa15f4410508154a29ba197"
+  },
+  {
+    "path": ".claude/agents/05_frontend_pwa.md",
+    "bytes": 1996,
+    "sha256": "2a33305409278b34bcca3881951cb288e737736899847e6cafaf0bba93a7453e"
+  },
+  {
+    "path": ".claude/agents/06_backend_api.md",
+    "bytes": 1718,
+    "sha256": "c016bdda30ebdff554c1245cf3f27a0465ac81eead0b2400be3d71a64c125d10"
+  },
+  {
+    "path": ".claude/agents/07_cv_ml.md",
+    "bytes": 1468,
+    "sha256": "4ba774b46489000d5587b933ec292e521a0ca2bd8e20bda4046b8a4445e968e9"
+  },
+  {
+    "path": ".claude/agents/08_alpr_vehicle.md",
+    "bytes": 1133,
+    "sha256": "ef12c4b7ca28fe48c8dbd6c07c39675ac4883079960e63a65f9246f6d247d05b"
+  },
+  {
+    "path": ".claude/agents/09_edge_video_media.md",
+    "bytes": 1245,
+    "sha256": "15e28c100d1fb3990d87ca65e0596882d32b38311607940f9eb9b964b2a6ea7c"
+  },
+  {
+    "path": ".claude/agents/10_database.md",
+    "bytes": 1236,
+    "sha256": "abdad16ff47108fc2ad62537ffc2984127c66f975fbce2af2f609c9b54f5d934"
+  },
+  {
+    "path": ".claude/agents/11_realtime_notifications.md",
+    "bytes": 1803,
+    "sha256": "3e2c0e4bd9ef1fc8bd7b18d35624072ed49571e12eb6de5286887d2d9375908d"
+  },
+  {
+    "path": ".claude/agents/12_aws_kinesis_cloud.md",
+    "bytes": 2112,
+    "sha256": "23b836a1873698031d47dff46578715bc55f8c75f6a0b843e3b52dcc95f28ccd"
+  },
+  {
+    "path": ".claude/agents/13_cctv_hardware.md",
+    "bytes": 1333,
+    "sha256": "c68c65a98b8e78a9b85965b4326cde4cec6e1d824127ad5a8d42ef217723ead5"
+  },
+  {
+    "path": ".claude/agents/14_network_engineer.md",
+    "bytes": 2741,
+    "sha256": "7404ca424ea140ff89dddd28e1922656998d8c8620bf76bced58852f6e30a430"
+  },
+  {
+    "path": ".claude/agents/15_security_privacy.md",
+    "bytes": 1292,
+    "sha256": "7276e610d55421f5f2664e9ad7fb721af8622c4d7f8572c686fc4252f821d1b4"
+  },
+  {
+    "path": ".claude/agents/16_qa_test.md",
+    "bytes": 1554,
+    "sha256": "1101df685a146a1b5a77133fbdf2e082c03b46decddcbd46444eb5dfa1ab7db1"
+  },
+  {
+    "path": ".claude/agents/17_performance_reliability.md",
+    "bytes": 1246,
+    "sha256": "c8db6a74b8f9597f098990520bd3de67ea5cc2b9e694804a57b55c2e73fcf14c"
+  },
+  {
+    "path": ".claude/agents/18_devops_mlops.md",
+    "bytes": 1315,
+    "sha256": "c421e650627b070cbd9871106035287ffb709238cc620f674664705815903817"
+  },
+  {
+    "path": ".claude/agents/19_research_evaluation_docs.md",
+    "bytes": 1435,
+    "sha256": "ca6c8dc20e44f8997693313b8cc4366a86d8b41e3c2d8502bb749b5533d37eb0"
+  },
+  {
+    "path": ".claude/agents/20_sprint_orchestrator.md",
+    "bytes": 2293,
+    "sha256": "c988ad273611a7a3b3585488e580d989871dba57d5bb7fd1de9774f50f226eb1"
+  },
+  {
+    "path": ".claude/agents/21_existing_project_integration.md",
+    "bytes": 1364,
+    "sha256": "564608c3546ae5accbe290478cb8616e5fa369ee81295560a802aac1bd64476d"
+  },
+  {
+    "path": ".claude/skills/visionix/SKILL.md",
+    "bytes": 7872,
+    "sha256": "45105f9311573e0e1027e1cdead7bfee48ae85ac76097e570eef9d80d6ca9a91"
+  },
+  {
+    "path": ".claude/skills/visionix/references/DATA_RETENTION.md",
+    "bytes": 1344,
+    "sha256": "0768b1d0dcbdd38aa005e15df8887613d7d7ca55d8c143b8e011852ef5347939"
+  },
+  {
+    "path": ".claude/skills/visionix/references/EXISTING_PROJECT_INTEGRATION.md",
+    "bytes": 1343,
+    "sha256": "7f5569c173d1955c7d322d2dfb8d24558b21282ba9a7bc0ebdae1598a13455d2"
+  },
+  {
+    "path": ".claude/skills/visionix/references/FUNCTIONAL_REQUIREMENTS.md",
+    "bytes": 5686,
+    "sha256": "4bc7353213d71e0444addce95200d757cfb80d94762e23bf91a87c223c35cc65"
+  },
+  {
+    "path": ".claude/skills/visionix/references/KVS.md",
+    "bytes": 1567,
+    "sha256": "380f79f3a6fc84599cd7505b459b35bef7a0ad6a7ca40311b126b705fa64601b"
+  },
+  {
+    "path": ".claude/skills/visionix/references/KVS_WEBRTC_REMOTE.md",
+    "bytes": 2660,
+    "sha256": "81259ea96c9adb2e73a38b562c98f8b4204c34670a725d7dd869efd355ebae6f"
+  },
+  {
+    "path": ".claude/skills/visionix/references/NETWORK.md",
+    "bytes": 1725,
+    "sha256": "dc970398213015fc4e901e7e6bfa3c3f28c10938f66113ecc4b9a73c2c65bb36"
+  },
+  {
+    "path": ".claude/skills/visionix/references/NON_FUNCTIONAL_REQUIREMENTS.md",
+    "bytes": 2529,
+    "sha256": "ee57e21d8ad8aae6112e6ab2540e78b7bfe124ad158d6b87aac32cd11aca4ea0"
+  },
+  {
+    "path": ".claude/skills/visionix/references/OBJECTIVES.md",
+    "bytes": 1791,
+    "sha256": "0ddb686208a1d2d10e87d7fead09e814de3fc2e8f346c462317a4ef24bb272b0"
+  },
+  {
+    "path": ".claude/skills/visionix/references/PRODUCTION_GRADE_GATE.md",
+    "bytes": 1968,
+    "sha256": "fefb2f39a799312f37ef64f80d4e905c6c1867aff44328800ce71c3853c26b77"
+  },
+  {
+    "path": ".claude/skills/visionix/references/RBAC.md",
+    "bytes": 1449,
+    "sha256": "0a93041e7cc1d907632e342cdeb5445044224b890649cb82397424391878c484"
+  },
+  {
+    "path": ".claude/skills/visionix/references/REMOTE_NETWORK.md",
+    "bytes": 1466,
+    "sha256": "5dee54866af8f1676ecfd70c2cc909aa42327899b4a3fc20a2a92711da1ca56e"
+  },
+  {
+    "path": ".claude/skills/visionix/references/REMOTE_RESPONDER_ALERTS.md",
+    "bytes": 4640,
+    "sha256": "28125c4d07049ee3230a8ef2ff6e60c36fd6e6070a299e16542ebfc0a07a6913"
+  },
+  {
+    "path": ".claude/skills/visionix/references/REMOTE_RESPONDER_ALERT_UX.md",
+    "bytes": 1929,
+    "sha256": "b4b95fdbb682f397303190e757f59723f9ee19a08dfd7e6423266846a742b37c"
+  },
+  {
+    "path": ".claude/skills/visionix/references/REMOTE_VIEW.md",
+    "bytes": 2445,
+    "sha256": "e5ee66953955944346ac8f6e868342dd0a53f55f65c44dc96cd9cd8146d209e1"
+  },
+  {
+    "path": ".claude/skills/visionix/references/RESEARCH_CHANGE_CONTROL.md",
+    "bytes": 1792,
+    "sha256": "710588011d1c1c07a9b57773f243bdbdeb25b5168bc26d839273692f3da86930"
+  },
+  {
+    "path": ".claude/skills/visionix/references/SAGEMAKER_YOLOV11.md",
+    "bytes": 1750,
+    "sha256": "189de8c99a2c2a0f701423d574a4ab66a5dd86f85c4d372b6eaa7deda7dea389"
+  },
+  {
+    "path": ".claude/skills/visionix/references/SCOPE.md",
+    "bytes": 1703,
+    "sha256": "1dedc597288d8f98c911b9001ed68b28592cc55c0e1395f6946298a6df06a5d9"
+  },
+  {
+    "path": ".claude/skills/visionix/references/SPRINT_PROCESS.md",
+    "bytes": 3888,
+    "sha256": "db99d1223c767a70ec7b0faf3fa48bbcf3963b02559d43f8b1d0fbd5dd660550"
+  },
+  {
+    "path": ".claude/skills/visionix/references/TECHNOLOGY.md",
+    "bytes": 1254,
+    "sha256": "d5da55de190502f46809d56d34ced1d508e264027f7eeba5b7470ead4e0bdd50"
+  },
+  {
+    "path": ".claude/skills/visionix/references/TRACEABILITY.md",
+    "bytes": 1508,
+    "sha256": "9259f815325e4b35888486130f11577e1c8b82b4e961c6fb877ffbb552042716"
+  },
+  {
+    "path": ".claude/skills/visionix/references/UI_UX_PRESERVATION.md",
+    "bytes": 1127,
+    "sha256": "d56f5516056bb6577ef7035efac84255c1a2e1db0fc7ebc5017a7fc0ef9e8037"
+  },
+  {
+    "path": "CLAUDE_FIRST_PROMPT.txt",
+    "bytes": 1482,
+    "sha256": "ad9e8b695e1ad9a4e28d2e476309b309a8bed4496e58ac039c0d77aab0d4833d"
+  },
+  {
+    "path": "CLAUDE_VISIONIX_INTEGRATION.md",
+    "bytes": 2422,
+    "sha256": "775daf49c4e7ba6f03e57f4784bd57369db3d43ef1af14447dd2827ba4c96ce3"
+  },
+  {
+    "path": "FILES_TO_ADD.md",
+    "bytes": 1931,
+    "sha256": "c07779896dcc30b36dae2ef6b935a4c67e35f5613fb0f04c00c224fe08c11856"
+  },
+  {
+    "path": "INTEGRATION_CHECKLIST.md",
+    "bytes": 1034,
+    "sha256": "fb7ef520cee56cbc61169bfc8bf2a790cb0fa56e83129a9b4e2dd49cec25876a"
+  },
+  {
+    "path": "START_HERE.md",
+    "bytes": 1387,
+    "sha256": "e3d7436a29e2c5337990674fff3cb6a3b4f6d8e2bd4fba4749be80f5b0e90d9d"
+  },
+  {
+    "path": "VS_CODE_INTEGRATION.md",
+    "bytes": 701,
+    "sha256": "5457fd716e133a7b301547014981e2687866b641541e12fc85270864ac173b4e"
+  },
+  {
+    "path": "docs/ai/01_YOLOV11_PIPELINE.md",
+    "bytes": 776,
+    "sha256": "614e25ff2fc594c0a0ee60ff49802804f974484764ef62352b6ccd7c125e9f9e"
+  },
+  {
+    "path": "docs/ai/02_MODEL_EVALUATION.md",
+    "bytes": 574,
+    "sha256": "9ff7b896a6690bd5f48619c1e9f41d162920a14be0177086bacbbd5d6ec0ff2b"
+  },
+  {
+    "path": "docs/ai/03_ALPR_VEHICLE.md",
+    "bytes": 422,
+    "sha256": "1aee88b590b4ece1eee2ef3fc4389d4e7b5cef1df2876513ae1472096a592a77"
+  },
+  {
+    "path": "docs/application/01_UI_UX_DESIGN_SYSTEM.md",
+    "bytes": 893,
+    "sha256": "d73fc877e16e62fbaa8cb09a9e15ae420b15ff74762083bc4596368e2f039c0a"
+  },
+  {
+    "path": "docs/application/02_BACKEND_DOMAIN_RULES.md",
+    "bytes": 1292,
+    "sha256": "bf9cc5a152463325814f0c91a147de4470b021230c5c95dd6e5c9533b8af8e32"
+  },
+  {
+    "path": "docs/application/03_DATABASE_BLUEPRINT.md",
+    "bytes": 980,
+    "sha256": "a7150f6b801736634a42de487b66770b148984059e3ba377cea18001017baf5e"
+  },
+  {
+    "path": "docs/application/04_REMOTE_MOBILE_VIEW_UX.md",
+    "bytes": 1601,
+    "sha256": "cd6147e7952245d474911985402649fc1f0bac1bff925a57f5b12d1e258da29d"
+  },
+  {
+    "path": "docs/application/05_UI_UX_PRESERVATION_RULES.md",
+    "bytes": 1127,
+    "sha256": "d56f5516056bb6577ef7035efac84255c1a2e1db0fc7ebc5017a7fc0ef9e8037"
+  },
+  {
+    "path": "docs/application/06_REMOTE_RESPONDER_ALERTS.md",
+    "bytes": 1929,
+    "sha256": "b4b95fdbb682f397303190e757f59723f9ee19a08dfd7e6423266846a742b37c"
+  },
+  {
+    "path": "docs/architecture/01_SYSTEM_CONTEXT.md",
+    "bytes": 740,
+    "sha256": "e85463424ad90961c55199d34876057715e92f54568e2970858faa83187edc56"
+  },
+  {
+    "path": "docs/architecture/02_LOGICAL_ARCHITECTURE.md",
+    "bytes": 2744,
+    "sha256": "5c5882837c67533176557dbd2e260d05bfa97208e01d7bc1fd88ee9989713e8e"
+  },
+  {
+    "path": "docs/architecture/03_COMPONENT_RESPONSIBILITIES.md",
+    "bytes": 1312,
+    "sha256": "b36a21c07e82726f41f84939683ca2461e4692e9da2fc75284ed1ddc265deb72"
+  },
+  {
+    "path": "docs/architecture/04_INCIDENT_STATE_MACHINE.md",
+    "bytes": 945,
+    "sha256": "e6e68a6fa35884ac5de6df9401b41787077059cf3a70bf53491d66cbcaa47e71"
+  },
+  {
+    "path": "docs/architecture/05_MEDIA_DATA_FLOW.md",
+    "bytes": 1023,
+    "sha256": "38975e39afbd874af10ad8af1210a75081dc7be69f1ca99b3ffc7f59914111c2"
+  },
+  {
+    "path": "docs/architecture/06_FAILURE_MODES.md",
+    "bytes": 1446,
+    "sha256": "9021368d8dde3615a969c1e9f0f1506f5ff8964fc2c34bf4b7942c9117706d25"
+  },
+  {
+    "path": "docs/architecture/07_DEPLOYMENT_TOPOLOGY.md",
+    "bytes": 872,
+    "sha256": "717f5cb56be5539a2929306b208ff1400aa27e04328576a3940b1897c944c2c9"
+  },
+  {
+    "path": "docs/architecture/08_API_EVENT_CONTRACT.md",
+    "bytes": 1815,
+    "sha256": "8260491e19682169a774ad64e11d8d09688a4d3871114365f8779f0802e55caa"
+  },
+  {
+    "path": "docs/architecture/09_REMOTE_MOBILE_LIVE_VIEW.md",
+    "bytes": 2445,
+    "sha256": "e5ee66953955944346ac8f6e868342dd0a53f55f65c44dc96cd9cd8146d209e1"
+  },
+  {
+    "path": "docs/architecture/10_LOCAL_DETECTION_REMOTE_NOTIFICATION.md",
+    "bytes": 4640,
+    "sha256": "28125c4d07049ee3230a8ef2ff6e60c36fd6e6070a299e16542ebfc0a07a6913"
+  },
+  {
+    "path": "docs/aws/01_AWS_ARCHITECTURE.md",
+    "bytes": 826,
+    "sha256": "4e4d311a2552f195db0d5f0fe9cd4cbcdae6f56dce52706740897e82bc316b12"
+  },
+  {
+    "path": "docs/aws/02_KINESIS_VIDEO_STREAMS.md",
+    "bytes": 2382,
+    "sha256": "7b21f7a8c2dba337c67d067e8d5534f341626f3723c34182b345c40a81d9dbf7"
+  },
+  {
+    "path": "docs/aws/03_KVS_SECURITY_IAM_KMS.md",
+    "bytes": 1288,
+    "sha256": "0311266fc5a835bcd527855bd7e22666420eeb3810a9caf4359a64abaa750770"
+  },
+  {
+    "path": "docs/aws/04_S3_INCIDENT_ARCHIVE.md",
+    "bytes": 757,
+    "sha256": "43857608328262b40223be4f0f56d14d2413b430786169be0f6bfba6ca12a29e"
+  },
+  {
+    "path": "docs/aws/05_AWS_RESOURCE_IAM_MATRIX.md",
+    "bytes": 840,
+    "sha256": "b5aa2769d386da9d4604f5bab8118fe8d17ef7d46824320c160c12a7deb4e988"
+  },
+  {
+    "path": "docs/aws/06_AWS_FAILURE_COST_GUARDRAILS.md",
+    "bytes": 686,
+    "sha256": "8ffead636a5d464ee59cd911cb58e0f16351d75e8ba979771003eeacd378e02b"
+  },
+  {
+    "path": "docs/aws/07_KVS_WEBRTC_REMOTE_VIEWING.md",
+    "bytes": 2660,
+    "sha256": "81259ea96c9adb2e73a38b562c98f8b4204c34670a725d7dd869efd355ebae6f"
+  },
+  {
+    "path": "docs/aws/08_SAGEMAKER_YOLOV11_TRAINING.md",
+    "bytes": 1750,
+    "sha256": "189de8c99a2c2a0f701423d574a4ab66a5dd86f85c4d372b6eaa7deda7dea389"
+  },
+  {
+    "path": "docs/aws/09_SAGEMAKER_IAM_DATA_SECURITY.md",
+    "bytes": 868,
+    "sha256": "fecd897210adeea4e8956471b2e57d9e2edd2e7c1ffe696caeaf3b8af5ab5818"
+  },
+  {
+    "path": "docs/evaluation/01_SOFTWARE_HARDWARE_EVALUATION.md",
+    "bytes": 591,
+    "sha256": "65185b009107e6964a84a014eac085552f2efa8ca43ae97d983aa54a50513304"
+  },
+  {
+    "path": "docs/evaluation/02_RESPONDENTS.md",
+    "bytes": 525,
+    "sha256": "ec0597eea6e62caad6fc6b87fb9c8fe18a130b2290210ccedb3f4febf7512dc8"
+  },
+  {
+    "path": "docs/evaluation/03_TECHNICAL_METRICS.md",
+    "bytes": 451,
+    "sha256": "2c174bb505f64320a81366f7bc86be7f71168c3c407fcf9ecb3a2bbd32764f23"
+  },
+  {
+    "path": "docs/evaluation/04_INSTRUMENT_VALIDATION.md",
+    "bytes": 489,
+    "sha256": "0526996b8b7773bc3cb4ccb7b93d032789f98dad0f5b98b9f2e45d9f487fcfa9"
+  },
+  {
+    "path": "docs/foundation/01_CANONICAL_OBJECTIVES.md",
+    "bytes": 1791,
+    "sha256": "0ddb686208a1d2d10e87d7fead09e814de3fc2e8f346c462317a4ef24bb272b0"
+  },
+  {
+    "path": "docs/foundation/02_SCOPE_LIMITATIONS.md",
+    "bytes": 1703,
+    "sha256": "1dedc597288d8f98c911b9001ed68b28592cc55c0e1395f6946298a6df06a5d9"
+  },
+  {
+    "path": "docs/foundation/03_FUNCTIONAL_REQUIREMENTS.md",
+    "bytes": 9926,
+    "sha256": "d134137af5d36b16dd860ac8df7014c19e4dc60f52030725ef1453f3327ef8cb"
+  },
+  {
+    "path": "docs/foundation/04_NON_FUNCTIONAL_REQUIREMENTS.md",
+    "bytes": 4216,
+    "sha256": "ef64e602241d88d6097943f28fc236666bae48fcb7bf8b3f2adbcabb1b30589f"
+  },
+  {
+    "path": "docs/foundation/05_TECHNOLOGY_BASELINE.md",
+    "bytes": 2088,
+    "sha256": "b55f50f5ecc3ce3526211f10b734eb38455b4d4ad43fa023bb60376bc882e040"
+  },
+  {
+    "path": "docs/foundation/06_OBJECTIVE_TRACEABILITY.md",
+    "bytes": 1508,
+    "sha256": "9259f815325e4b35888486130f11577e1c8b82b4e961c6fb877ffbb552042716"
+  },
+  {
+    "path": "docs/foundation/07_RBAC_MATRIX.md",
+    "bytes": 1449,
+    "sha256": "0a93041e7cc1d907632e342cdeb5445044224b890649cb82397424391878c484"
+  },
+  {
+    "path": "docs/foundation/08_DATA_CLASSIFICATION_RETENTION.md",
+    "bytes": 1344,
+    "sha256": "0768b1d0dcbdd38aa005e15df8887613d7d7ca55d8c143b8e011852ef5347939"
+  },
+  {
+    "path": "docs/foundation/09_RESEARCH_CHANGE_CONTROL.md",
+    "bytes": 3080,
+    "sha256": "6025ae7d15670f53b1adea1ceabecfa0b8db93ec10035d0212a2135883098e10"
+  },
+  {
+    "path": "docs/foundation/10_EXISTING_PROJECT_INTEGRATION_RULES.md",
+    "bytes": 1343,
+    "sha256": "7f5569c173d1955c7d322d2dfb8d24558b21282ba9a7bc0ebdae1598a13455d2"
+  },
+  {
+    "path": "docs/network/01_NETWORK_ARCHITECTURE.md",
+    "bytes": 1725,
+    "sha256": "dc970398213015fc4e901e7e6bfa3c3f28c10938f66113ecc4b9a73c2c65bb36"
+  },
+  {
+    "path": "docs/network/02_VLAN_FIREWALL_MATRIX.md",
+    "bytes": 1330,
+    "sha256": "86fd44c21fcc94fe523e455ad820991aa782195e113e818af582a5662b660e9b"
+  },
+  {
+    "path": "docs/network/03_IP_ADDRESSING_TEMPLATE.md",
+    "bytes": 866,
+    "sha256": "bd43de9b840c7b23dd2a1c96d7c9e1c063ef89c05724fe6027a03c6b219b2d67"
+  },
+  {
+    "path": "docs/network/04_BANDWIDTH_CAPACITY.md",
+    "bytes": 1071,
+    "sha256": "7070bdc6a1257396fe986ff458603d1bd86744c26c287334f1896314b41e0a5f"
+  },
+  {
+    "path": "docs/network/05_NETWORK_MONITORING_TESTS.md",
+    "bytes": 951,
+    "sha256": "64c73685182f44d01f1ddf40db2aab2a4d884b2ee3362a9f7b897eca1c9c2bde"
+  },
+  {
+    "path": "docs/network/06_REMOTE_VIEW_NETWORK_PATH.md",
+    "bytes": 1466,
+    "sha256": "5dee54866af8f1676ecfd70c2cc909aa42327899b4a3fc20a2a92711da1ca56e"
+  },
+  {
+    "path": "docs/qa/01_TEST_STRATEGY.md",
+    "bytes": 367,
+    "sha256": "d91f8736d53f8812fd1ee06a62967b4b715b0cbb966ad35fe397f719d7278c58"
+  },
+  {
+    "path": "docs/qa/02_E2E_SCENARIOS.md",
+    "bytes": 904,
+    "sha256": "cac8b201fdd3187ed89a6276c6da565025c5d2e82e8977035ad1ebf7cda56b73"
+  },
+  {
+    "path": "docs/qa/03_PERFORMANCE_RELIABILITY.md",
+    "bytes": 486,
+    "sha256": "b463305c49cffbdf845ad43485bdc6b6802158f67d8f00b0455c7fce726859a1"
+  },
+  {
+    "path": "docs/qa/04_RELEASE_GATES.md",
+    "bytes": 410,
+    "sha256": "113f6d25302e7a3ee57d7ad4543f529fc085fb924bd77f2fffd1114a253ebb5a"
+  },
+  {
+    "path": "docs/qa/05_REMOTE_VIEW_TESTS.md",
+    "bytes": 1468,
+    "sha256": "65ab55bedad29641253080b2e15920fd5992f00a691f980fa223977dc7a9953f"
+  },
+  {
+    "path": "docs/qa/06_REMOTE_RESPONDER_ALERT_TESTS.md",
+    "bytes": 2215,
+    "sha256": "6245c3b5ea42ae070b849f396a39463f47cc919f87b979a9b9d18e1a22efd594"
+  },
+  {
+    "path": "docs/security/01_THREAT_MODEL.md",
+    "bytes": 768,
+    "sha256": "d31632c1c05f448226712d81f34923a76106a5ec2923be0223bdf456f71be0d8"
+  },
+  {
+    "path": "docs/security/02_SECURITY_PRIVACY_BASELINE.md",
+    "bytes": 506,
+    "sha256": "1b70e570e54c6e00bd46bd8dc18941271ba4a74c2411834991e33480561944b6"
+  },
+  {
+    "path": "docs/security/03_SECURITY_TEST_PLAN.md",
+    "bytes": 749,
+    "sha256": "430e99d43019b7d3ab3706379e3219b54c96bb6c2627f3e1d4b77bfb5c3b05b0"
+  },
+  {
+    "path": "docs/security/04_REMOTE_VIEW_SECURITY.md",
+    "bytes": 1434,
+    "sha256": "e97bb96a6399b5e15c306ab87b41cd44b30bf1feb9bd0ee84372740166088a36"
+  },
+  {
+    "path": "docs/templates/ARCHITECTURE.md",
+    "bytes": 144,
+    "sha256": "7a11ca2cd9ed512980cde91631f45e4bd2b50ea10f5da98f5d983500e479bb54"
+  },
+  {
+    "path": "docs/templates/AWS_RESOURCE_INVENTORY.md",
+    "bytes": 280,
+    "sha256": "ecd9c46bce3d96fed885ee42c9aafba012780c6f02932ed2a19dc386b0243aeb"
+  },
+  {
+    "path": "docs/templates/CHANGELOG.md",
+    "bytes": 118,
+    "sha256": "819a442767c12df111321b7426bd3f45fe069f5f31cf76e8abd83ef8c98f8ab1"
+  },
+  {
+    "path": "docs/templates/CURRENT_UI_PATTERN_AUDIT.md",
+    "bytes": 718,
+    "sha256": "abf0a1c871b08971f45e28f22ec8b13ed25026134e804713053eeec5388a100c"
+  },
+  {
+    "path": "docs/templates/DATASET_NOTES.md",
+    "bytes": 176,
+    "sha256": "52e32677eda8b4fd18e64c212208ace54f1ec201012e503e3a77a2357f29add5"
+  },
+  {
+    "path": "docs/templates/DECISIONS.md",
+    "bytes": 179,
+    "sha256": "e3a005a1d0b4a8c5d23cecd6522ba5188643ad498a52300f95cdbe4405776ca2"
+  },
+  {
+    "path": "docs/templates/EXISTING_PROJECT_INTEGRATION_MATRIX.md",
+    "bytes": 505,
+    "sha256": "a8f6f677de5729bbf71106f5cdc610f1003e704037a5bfe0476f20a47c966505"
+  },
+  {
+    "path": "docs/templates/IAM_REVIEW.md",
+    "bytes": 132,
+    "sha256": "da4d019b0720e6870b75f58073c363e9d9b785a2d07d46e9d428dc320e2958d2"
+  },
+  {
+    "path": "docs/templates/MODEL_CARD.md",
+    "bytes": 234,
+    "sha256": "90033b1858311f7b9eb35814103344ed62d451f9b20c86456d720c29925e8e02"
+  },
+  {
+    "path": "docs/templates/NETWORK_PLAN.md",
+    "bytes": 256,
+    "sha256": "38930482ed4ffb6d582c2e6a2ee7dace152fbb91c84f99fc9a4de661c240c9b8"
+  },
+  {
+    "path": "docs/templates/NETWORK_TEST_RESULTS.md",
+    "bytes": 441,
+    "sha256": "0a7dc864c3ed3caba7faf07e6120ac0eec89ba5ae0b9638984eb1266f414311b"
+  },
+  {
+    "path": "docs/templates/OBJECTIVE_TRACEABILITY.md",
+    "bytes": 119,
+    "sha256": "1981820ffd39aa5687134e0efc50697de1487abdff528b3a11f9555db9ab6929"
+  },
+  {
+    "path": "docs/templates/PERFORMANCE_REPORT.md",
+    "bytes": 270,
+    "sha256": "2a17afccd7245687df6f3dfff998c2378d59a8cd0f978ee7773f1ec48496f3ce"
+  },
+  {
+    "path": "docs/templates/PRIVACY_DPIA.md",
+    "bytes": 223,
+    "sha256": "146a038351b14fb8561c4646eadcedae390d368bf3c32d22a33b175dd6f47080"
+  },
+  {
+    "path": "docs/templates/PROJECT_STATE.md",
+    "bytes": 641,
+    "sha256": "a588634d5786b34b5952254f610e05b59e3fe5fdb9bb63bd03f2efb70b02bcd5"
+  },
+  {
+    "path": "docs/templates/RELEASE_CHECKLIST.md",
+    "bytes": 1519,
+    "sha256": "31c9aacff40c74ee60af7b11ce67a707c08d289c9d24fa0c8eba1fb40db80997"
+  },
+  {
+    "path": "docs/templates/REQUIREMENTS.md",
+    "bytes": 218,
+    "sha256": "b8b2053c2265f7c843e13895efd2efb3a8c892a49f007492b8222f1ef5c502e4"
+  },
+  {
+    "path": "docs/templates/REVIEW_REPORT.md",
+    "bytes": 196,
+    "sha256": "0ab9a8ae51bddfd878fde91b88dcb3b77739f538e1c228cebc99d2cd8c049b05"
+  },
+  {
+    "path": "docs/templates/SECURITY_REVIEW.md",
+    "bytes": 290,
+    "sha256": "df4cd3112459816bddcfda907565e6a865450a08e0de678ac461e2243a493363"
+  },
+  {
+    "path": "docs/templates/SHIP_REPORT.md",
+    "bytes": 479,
+    "sha256": "2e9d5d1a12f8b0c8b04bcbd2f0a3bd5b2c3228b2905f8df08794511dae2132c8"
+  },
+  {
+    "path": "docs/templates/SPRINT_BACKLOG.md",
+    "bytes": 201,
+    "sha256": "c85be17217b476da8bbda7a22de93c92b9ea9aaa0d728e134ef512c05b551d16"
+  },
+  {
+    "path": "docs/templates/SPRINT_STATE.md",
+    "bytes": 548,
+    "sha256": "fddd99c8e014c2cb56d8f28d6aaafb82e3352c551f1a31721e102a7cfff18a82"
+  },
+  {
+    "path": "docs/templates/TEST_PLAN.md",
+    "bytes": 372,
+    "sha256": "21535ccbd20d71520a8b99e55dee14e3d39076d16314576ca93e1323704cce13"
+  },
+  {
+    "path": "docs/templates/TEST_RESULTS.md",
+    "bytes": 168,
+    "sha256": "2c48df0a80f7011873f5a06dc4c1a2d9f540a3e5f144732aa54083bf1b8d81b9"
+  },
+  {
+    "path": "docs/templates/UX_SPEC.md",
+    "bytes": 219,
+    "sha256": "bd6d8218446423c330ab759ae843bd21991bc0ece9c1e5c0c4df1e08bf03fec8"
+  },
+  {
+    "path": "docs/workflow/01_AGENT_LOOP.md",
+    "bytes": 811,
+    "sha256": "2d603cd08fedf8853e72648a3370738caf16040de153bbcaaba5bd362824e4ce"
+  },
+  {
+    "path": "docs/workflow/02_HANDOFF_PROTOCOL.md",
+    "bytes": 343,
+    "sha256": "43f9b168e705006673856200d66d21984f0e6607783d8a4eac61fd891b60ccca"
+  },
+  {
+    "path": "docs/workflow/03_DEFINITION_OF_DONE.md",
+    "bytes": 629,
+    "sha256": "b7fae55f3ceb2753060b0d881e6ff427b04bd755cd3768c3890b2905270c965b"
+  },
+  {
+    "path": "docs/workflow/04_RELEASE_BOARD.md",
+    "bytes": 241,
+    "sha256": "0642c7595636f17ff6cb265e3fa4f37387d45f236355bb38727bb977fd517071"
+  },
+  {
+    "path": "docs/workflow/05_SPRINT_PROCESS.md",
+    "bytes": 3888,
+    "sha256": "db99d1223c767a70ec7b0faf3fa48bbcf3963b02559d43f8b1d0fbd5dd660550"
+  },
+  {
+    "path": "docs/workflow/06_PRODUCTION_GRADE_GATE.md",
+    "bytes": 1968,
+    "sha256": "fefb2f39a799312f37ef64f80d4e905c6c1867aff44328800ce71c3853c26b77"
+  },
+  {
+    "path": "docs/workflow/07_SPRINT_STATE_MACHINE.md",
+    "bytes": 865,
+    "sha256": "b222960f27bf63c89bee9efdf808a8b170c88fb32c277d25421884954512df08"
+  },
+  {
+    "path": "install_visionix_overlay.ps1",
+    "bytes": 1398,
+    "sha256": "6d44f4bd276d52345b801a0213bca13d1552defc3d6b216557afc5310f60324f"
+  },
+  {
+    "path": "install_visionix_overlay.sh",
+    "bytes": 956,
+    "sha256": "a07d604afe92868a8313bae76f131a8b29f9656cc45718e7205161c154b07109"
+  },
+  {
+    "path": "prompts/00_BOOTSTRAP.md",
+    "bytes": 574,
+    "sha256": "a283a0ce314a5e3489f5e9701f73c6809ef1aa709b1e74ffd9b9ec0583148215"
+  },
+  {
+    "path": "prompts/00_BOOTSTRAP_EXISTING_PROJECT.md",
+    "bytes": 1278,
+    "sha256": "833f177d2392628196c2f6f188e3039272d8299495a1acafbe11cc0d1467deca"
+  },
+  {
+    "path": "prompts/01_RUN_AGENT_LOOP.md",
+    "bytes": 331,
+    "sha256": "b2286503453d902e31e8815b17a842a9ece5d871b6445fd4dcf9a4e00bdfeb84"
+  },
+  {
+    "path": "prompts/02_NETWORK_ENGINEER_AUDIT.md",
+    "bytes": 762,
+    "sha256": "a02e202a600446c560e6970ad89d060f67909afe3b5555da91e6b8556949c8d0"
+  },
+  {
+    "path": "prompts/03_AWS_KVS_IMPLEMENTATION.md",
+    "bytes": 541,
+    "sha256": "822532c0925c64366d053f268426680be5131f0ec600f6c0f70f7871b3b8ae8c"
+  },
+  {
+    "path": "prompts/04_S3_ARCHIVE.md",
+    "bytes": 317,
+    "sha256": "e5114f293f7002473abc0226a7f1cea90830f06ebe8cf485796700f5a85f826c"
+  },
+  {
+    "path": "prompts/05_AI_MODEL_AUDIT.md",
+    "bytes": 286,
+    "sha256": "f64c36627ab0df63f1df6a95d6b567f541935d415c813300f8b842d82c09eeef"
+  },
+  {
+    "path": "prompts/06_SECURITY_REVIEW.md",
+    "bytes": 216,
+    "sha256": "66d201c765d8229096f23d83d32b02a0ca998100220fd18960cb69b6a191e6a5"
+  },
+  {
+    "path": "prompts/07_QA_E2E.md",
+    "bytes": 283,
+    "sha256": "6474273b582d75ca7380646cbbb0b13cf044bb1298756e2e70f74719448fece3"
+  },
+  {
+    "path": "prompts/08_OBJECTIVE_AUDIT.md",
+    "bytes": 336,
+    "sha256": "68eea69a91b7963388f203b5e1de098eb2f6e21dfc3d0896630e4186efc38325"
+  },
+  {
+    "path": "prompts/09_FINAL_RELEASE_BOARD.md",
+    "bytes": 355,
+    "sha256": "5a7eb70cc616184a1e05e28bed20d3b12cd1cd879f37315c0cd35cb63d73b0dc"
+  },
+  {
+    "path": "prompts/10_PRODUCTION_SPRINT_LOOP.md",
+    "bytes": 1856,
+    "sha256": "fe1c4bdbfa9cf0ac8936a089d86610ef10e27965d92fbf0443e7fbde261d118a"
+  },
+  {
+    "path": "prompts/11_REMOTE_MOBILE_LIVE_VIEW_SPRINT.md",
+    "bytes": 972,
+    "sha256": "79266aceadc605ea35524fe28b1975da0498824588d69953cd40968ea6c45a4a"
+  },
+  {
+    "path": "prompts/12_EXISTING_PROJECT_PRODUCTION_LOOP.md",
+    "bytes": 1186,
+    "sha256": "bc90f7e5670399230fc5875f67653d6d98394153f5d68e66449cb732118a6e27"
+  },
+  {
+    "path": "prompts/13_SAGEMAKER_YOLO_TRAINING_SPRINT.md",
+    "bytes": 907,
+    "sha256": "491a81815f331f1084ee75e11c73e4e1f1ee21e5f7c5dff6033f6fb5fb66bc5d"
+  },
+  {
+    "path": "prompts/14_LOCAL_DETECTION_REMOTE_ALERT_SPRINT.md",
+    "bytes": 1534,
+    "sha256": "897db56b0492554f95352864a6c2dbe4d8a751ed1b1861669839e1795ea780ac"
+  },
+  {
+    "path": "tools/validate_visionix_claude_setup.py",
+    "bytes": 2465,
+    "sha256": "2b35ad6298bfc0e45db224d3c3053dd6869ebc8602733919d2566dd7c2840519"
+  }
+]

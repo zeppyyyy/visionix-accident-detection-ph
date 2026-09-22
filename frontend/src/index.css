@@ -1,0 +1,345 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #f5f5f5;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Card enter animation — staggered via --delay CSS variable */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.card-enter {
+  animation: cardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Stagger helpers used by CameraGrid */
+.anim-delay-0   { animation-delay:   0ms; }
+.anim-delay-1   { animation-delay:  40ms; }
+.anim-delay-2   { animation-delay:  80ms; }
+.anim-delay-3   { animation-delay: 120ms; }
+.anim-delay-4   { animation-delay: 160ms; }
+.anim-delay-5   { animation-delay: 200ms; }
+
+/* Minimalist scrollbar — apply with class="scrollbar-thin-minimal" */
+.scrollbar-thin-minimal {
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb transparent;
+}
+.scrollbar-thin-minimal::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin-minimal::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin-minimal::-webkit-scrollbar-thumb {
+  background-color: #e5e7eb;
+  border-radius: 999px;
+}
+.scrollbar-thin-minimal::-webkit-scrollbar-thumb:hover {
+  background-color: #d1d5db;
+}
+
+/* Map marker — pulsing ring for active critical incidents (transform+opacity only — GPU composited) */
+@keyframes markerRingPulse {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  100% { transform: scale(3);   opacity: 0; }
+}
+.marker-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #ef4444;
+  animation: markerRingPulse 1.8s ease-out infinite;
+}
+
+/* Dark Leaflet popup */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1a1a1a !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+.map-popup-content {
+  padding: 10px 12px;
+}
+.map-popup-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.map-popup-sub {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+.map-popup-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: capitalize;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.map-popup-badge--online   { background: rgba(0,128,128,.2); color: #00b3b3; border: 1px solid rgba(0,128,128,.35); }
+.map-popup-badge--degraded { background: rgba(245,158,11,.2); color: #f59e0b; border: 1px solid rgba(245,158,11,.35); }
+.map-popup-badge--offline  { background: rgba(239,68,68,.2);  color: #f87171; border: 1px solid rgba(239,68,68,.35); }
+.map-popup-badge--critical { background: rgba(239,68,68,.2);  color: #f87171; border: 1px solid rgba(239,68,68,.35); }
+.map-popup-badge--warning  { background: rgba(245,158,11,.2); color: #f59e0b; border: 1px solid rgba(245,158,11,.35); }
+.map-popup-badge--resolved { background: rgba(107,114,128,.2); color: #9ca3af; border: 1px solid rgba(107,114,128,.35); }
+
+/* Route line — fade-in when it appears or changes destination */
+@keyframes routeFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.route-enter {
+  animation: routeFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Leaflet attribution — light map */
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  opacity: 0.55 !important;
+  background: rgba(255,255,255,0.75) !important;
+  color: #6b7280 !important;
+  border-radius: 4px !important;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.leaflet-control-attribution a { color: #6b7280 !important; }
+
+/* AI Agent chat background — subtle dot grid */
+.chat-bg {
+  background-color: #f9fafb;
+  background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Message entrance animation */
+@keyframes messageFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.message-enter {
+  animation: messageFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Typing indicator dot bounce delays */
+.bounce-delay-0 { animation-delay:   0ms; }
+.bounce-delay-1 { animation-delay: 150ms; }
+.bounce-delay-2 { animation-delay: 300ms; }
+
+/* Trend chart — line draws in left-to-right, area fades in slightly after */
+@keyframes drawTrendLine {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+.trend-line {
+  stroke-dasharray: 1;
+  animation: drawTrendLine 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.trend-area {
+  animation: messageFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* ── Mobile responsive helpers ───────────────────────────────────────── */
+
+/* Bottom navigation safe area — accounts for iPhone home indicator */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Route sheet progress bar — width driven by --fill CSS custom property */
+.route-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: var(--fill, 0%);
+  background-color: #008080;
+  transition: width 0.5s ease-out;
+}
+
+/* Mobile drawer — capped at 75% of the dynamic viewport height.
+   dvh (dynamic viewport height) shrinks when the browser UI is shown,
+   preventing the drawer from being clipped by the address bar. */
+.drawer-max-h      { max-height: 75dvh; }
+.drawer-body-max-h { max-height: calc(75dvh - 3rem); }
+
+/* Prevent rubber-band scroll on iOS when the map is full-screen */
+.map-scroll-lock { overscroll-behavior: none; touch-action: none; }
+
+/* Map bottom sheet — slides up from below */
+@keyframes sheetSlideUp {
+  from { transform: translateY(calc(100% + 1rem)); opacity: 0; }
+  to   { transform: translateY(0);                 opacity: 1; }
+}
+.sheet-slide-up {
+  animation: sheetSlideUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Responder dot — pulsing ring around the tracking marker */
+@keyframes responderPulse {
+  0%   { transform: scale(1);   opacity: 0.65; }
+  100% { transform: scale(2.4); opacity: 0;    }
+}
+.responder-pulse {
+  animation: responderPulse 1.8s ease-out infinite;
+}
+
+/* Severity donut — values set as SVG presentation attrs; class provides only the transition */
+.donut-seg {
+  transition: stroke-dasharray  0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              stroke-dashoffset 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Severity legend bar — width driven by --bar-w CSS custom property */
+.severity-bar {
+  height: 100%;
+  border-radius: 999px;
+  width: var(--bar-w, 0%);
+  transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Metric cards — premium dotted diffusion surface */
+.metric-card-bg {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(148deg, rgba(0, 128, 128, 0.07) 0%, #ffffff 62%);
+}
+
+/* Keep all card content above the dot layers */
+.metric-card-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Layer 1: sharp micro-dot mesh — density diffuses diagonally via mask */
+.metric-card-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle, rgba(0, 128, 128, 0.28) 0.75px, transparent 0.75px),
+    radial-gradient(circle, rgba(0, 128, 128, 0.13) 1px,    transparent 1px);
+  background-size:     8px 8px, 22px 22px;
+  background-position: 0 0,     11px 11px;
+  -webkit-mask-image: linear-gradient(142deg,
+    rgba(0,0,0,0.95) 0%,
+    rgba(0,0,0,0.55) 38%,
+    rgba(0,0,0,0.12) 62%,
+    transparent      82%
+  );
+  mask-image: linear-gradient(142deg,
+    rgba(0,0,0,0.95) 0%,
+    rgba(0,0,0,0.55) 38%,
+    rgba(0,0,0,0.12) 62%,
+    transparent      82%
+  );
+}
+
+/* Layer 2: blurred dots — soft volumetric glow for atmospheric depth */
+.metric-card-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(circle, rgba(0, 128, 128, 0.24) 1px, transparent 1px);
+  background-size:     14px 14px;
+  background-position: 7px 7px;
+  filter: blur(1.4px);
+  -webkit-mask-image: linear-gradient(142deg,
+    rgba(0,0,0,0.85) 0%,
+    rgba(0,0,0,0.30) 32%,
+    transparent      56%
+  );
+  mask-image: linear-gradient(142deg,
+    rgba(0,0,0,0.85) 0%,
+    rgba(0,0,0,0.30) 32%,
+    transparent      56%
+  );
+}
+
+/* ── AI Agent dark theme ──────────────────────────────────────────────── */
+
+/* Chat column outer shell — pure white */
+.agent-surface  { background-color: #ffffff; }
+
+/* Chat message viewport — soft off-white, no pattern */
+.agent-dot-bg   { background-color: #f7f7f8; }
+
+/* Context panel — pure white */
+.agent-panel-bg { background-color: #ffffff; }
+
+/* Dark mode scrollbar */
+.scrollbar-thin-dark {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.07) transparent;
+}
+.scrollbar-thin-dark::-webkit-scrollbar         { width: 3px; }
+.scrollbar-thin-dark::-webkit-scrollbar-track   { background: transparent; }
+.scrollbar-thin-dark::-webkit-scrollbar-thumb   { background-color: rgba(255,255,255,0.08); border-radius: 999px; }
+.scrollbar-thin-dark::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,0.16); }
+
+/* Agent context panel — dynamic width bar driven by --bar-w */
+.fill-bar {
+  height: 100%;
+  border-radius: 999px;
+  width: var(--bar-w, 0%);
+}
+
+/* Agent activity bars — height + delay driven by CSS vars */
+.activity-bar {
+  width: 4px;
+  border-radius: 999px;
+  height: var(--bar-h, 50%);
+  animation: nodeGlow 2.6s ease-in-out var(--bar-delay, 0ms) infinite;
+}
+
+/* Status-node idle pulse */
+@keyframes nodeGlow {
+  0%, 100% { opacity: 0.45; }
+  50%       { opacity: 1; }
+}
+.node-glow { animation: nodeGlow 2.6s ease-in-out infinite; }
+
+/* ──────────────────────────────────────────────────────────────────────── */
+
+/* Camera grid — column count driven by --cols CSS custom property */
+.cam-grid {
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+}
+
+/* Slide-in bar — scaleX from left on first render, stagger via --bar-delay */
+@keyframes slideInBar {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.slide-bar {
+  transform-origin: left center;
+  animation: slideInBar 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0ms) both;
+}
