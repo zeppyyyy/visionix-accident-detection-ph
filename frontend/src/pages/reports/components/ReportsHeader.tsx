@@ -12,7 +12,7 @@ const RANGES: TimeRange[] = ['7D', '30D', '90D']
 export const ReportsHeader = ({ range, onRangeChange }: ReportsHeaderProps) => (
   <div className="flex items-center justify-between shrink-0">
     <div>
-      <h1 className="text-gray-900 text-2xl font-bold leading-none">Reports &amp; Analytics</h1>
+      <h1 className="text-gray-900 text-2xl font-bold leading-tight">Reports &amp; Analytics</h1>
       <p className="text-gray-400 text-xs mt-0.5">
         Incident history · Camera performance · Detection accuracy
       </p>

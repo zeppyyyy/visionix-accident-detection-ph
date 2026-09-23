@@ -81,6 +81,9 @@ export const VehicleChips = ({ vehicles }: { vehicles: StoredAccident['vehicles'
 
 // ── accident detail content ───────────────────────────────────────────────────
 
+// A clip that is still null this long after detection is not "processing" any more.
+const CLIP_PROCESSING_WINDOW_MS = 10 * 60_000
+
 /**
  * Video + status/vehicle-info content for one accident event. Container-
  * agnostic on purpose — it renders no overlay/backdrop/close-button chrome
@@ -94,9 +97,10 @@ export const AccidentDetailContent = ({
   autoPlay?: boolean
 }) => {
   const [failedClip, setFailedClip] = useState<string | null>(null)
-  const videoErr = failedClip === acc.clip_path
+  const videoErr = !!acc.clip_path && failedClip === acc.clip_path
   const showVideo = !!acc.clip_path && !videoErr
   const hasSnapshot = !!acc.snapshot_path
+  const isRecent = Date.now() - new Date(acc.detected_at).getTime() < CLIP_PROCESSING_WINDOW_MS
 
   return (
     <div className="bg-[#111] rounded-2xl overflow-hidden">
@@ -122,25 +126,29 @@ export const AccidentDetailContent = ({
                 className="absolute inset-0 w-full h-full object-contain"
               />
             )}
-            <div className={hasSnapshot
-              ? 'absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/60 rounded-full px-2.5 py-1'
-              : 'absolute inset-0 flex items-center justify-center gap-2'}
-            >
-              {videoErr ? (
-                <span className={hasSnapshot ? 'text-[11px] text-white/70' : 'text-sm text-white/30'}>
-                  Clip unavailable
-                </span>
-              ) : (
-                <>
-                  <div className={`border border-white/30 border-t-white/70 rounded-full animate-spin ${
-                    hasSnapshot ? 'w-3 h-3' : 'w-4 h-4'
-                  }`} />
+            {(videoErr || isRecent || !hasSnapshot) && (
+              <div className={hasSnapshot
+                ? 'absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/60 rounded-full px-2.5 py-1'
+                : 'absolute inset-0 flex items-center justify-center gap-2'}
+              >
+                {videoErr ? (
                   <span className={hasSnapshot ? 'text-[11px] text-white/70' : 'text-sm text-white/30'}>
-                    Clip processing…
+                    Clip unavailable
                   </span>
-                </>
-              )}
-            </div>
+                ) : isRecent ? (
+                  <>
+                    <div className={`border border-white/30 border-t-white/70 rounded-full animate-spin ${
+                      hasSnapshot ? 'w-3 h-3' : 'w-4 h-4'
+                    }`} />
+                    <span className={hasSnapshot ? 'text-[11px] text-white/70' : 'text-sm text-white/30'}>
+                      Clip processing…
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-sm text-white/30">No media available</span>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
