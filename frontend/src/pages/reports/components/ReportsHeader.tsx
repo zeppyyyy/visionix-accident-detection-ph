@@ -9,16 +9,10 @@ interface ReportsHeaderProps {
 
 const RANGES: TimeRange[] = ['7D', '30D', '90D']
 
-const RANGE_LABEL: Record<TimeRange, string> = {
-  '7D':  'Last 7 days',
-  '30D': 'Last 30 days',
-  '90D': 'Last 90 days',
-}
-
 export const ReportsHeader = ({ range, onRangeChange }: ReportsHeaderProps) => (
   <div className="flex items-center justify-between shrink-0">
     <div>
-      <h1 className="text-gray-900 text-base font-bold leading-none">Reports &amp; Analytics</h1>
+      <h1 className="text-gray-900 text-2xl font-bold leading-none">Reports &amp; Analytics</h1>
       <p className="text-gray-400 text-xs mt-0.5">
         Incident history · Camera performance · Detection accuracy
       </p>
@@ -29,6 +23,7 @@ export const ReportsHeader = ({ range, onRangeChange }: ReportsHeaderProps) => (
         options={RANGES.map((r) => ({ value: r, label: r }))}
         value={range}
         onChange={onRangeChange}
+        ariaLabel="Time range"
       />
 
       <button

@@ -659,6 +659,7 @@ export const AlertsPage = () => {
           ]}
           value={tab}
           onChange={handleTabChange}
+          ariaLabel="Alert views"
         />
       </div>
 

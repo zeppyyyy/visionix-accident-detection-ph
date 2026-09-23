@@ -72,7 +72,7 @@ export const ClipsPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between gap-4 shrink-0">
         <div>
-          <h1 className="text-base font-semibold text-gray-900">Incident Clips</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Incident Clips</h1>
           <p className="text-xs text-gray-500 mt-0.5">
             Every recorded accident clip — replay anytime
           </p>
@@ -118,6 +118,7 @@ export const ClipsPage = () => {
           value={status}
           onChange={setStatus}
           className="shrink-0"
+          ariaLabel="Filter by status"
         />
       </div>
 
@@ -145,7 +146,7 @@ export const ClipsPage = () => {
           <>
             <div className="space-y-5">
               {groupByDay(filtered).map((group) => (
-                <div key={group.label}>
+                <div key={`${group.label}-${group.items[0].id}`}>
                   <SectionHeader title={group.label} className="mb-2 sticky top-0 bg-gray-50/95 backdrop-blur-sm py-1.5 z-10" />
                   <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                     {group.items.map((acc, i) => (

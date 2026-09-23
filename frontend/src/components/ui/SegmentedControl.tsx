@@ -9,20 +9,25 @@ interface SegmentedControlProps<T extends string> {
   value:     T
   onChange:  (v: T) => void
   className?: string
+  ariaLabel?: string
 }
 
 export function SegmentedControl<T extends string>({
-  options, value, onChange, className = '',
+  options, value, onChange, className = '', ariaLabel,
 }: SegmentedControlProps<T>) {
   return (
-    <div className={`inline-flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 ${className}`} role="group">
+    <div
+      className={`inline-flex max-w-full overflow-x-auto scrollbar-thin-minimal items-center bg-gray-100 rounded-xl p-1 gap-0.5 ${className}`}
+      role="group"
+      aria-label={ariaLabel}
+    >
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
-          className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold
+          className={`relative shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold
             transition-all duration-150 ${
             value === opt.value
               ? 'bg-white text-gray-900 shadow-sm'
