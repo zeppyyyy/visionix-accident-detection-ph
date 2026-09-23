@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 
 from dotenv import load_dotenv
@@ -27,6 +29,11 @@ class Settings:
     OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
     OLLAMA_CHAT_MODEL: str  = os.getenv("OLLAMA_CHAT_MODEL",  "llama3.2")
     CHROMA_PERSIST_DIR: str = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
+
+    # ── AWS Kinesis Video Streams (KVS) — signaling channel provisioning ───────
+    AWS_REGION: str = os.getenv("AWS_REGION", "ap-southeast-1")
+    AWS_KVS_PRODUCER_ACCESS_KEY_ID: str | None = os.getenv("AWS_KVS_PRODUCER_ACCESS_KEY_ID")
+    AWS_KVS_PRODUCER_SECRET_ACCESS_KEY: str | None = os.getenv("AWS_KVS_PRODUCER_SECRET_ACCESS_KEY")
 
 
 settings = Settings()

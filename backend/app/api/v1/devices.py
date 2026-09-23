@@ -10,6 +10,7 @@ from app.repositories.device_repository import DeviceRepository
 from app.schemas.device import CameraCreate, CameraResponse, ZoneResponse
 from app.services.device_service import detect_protocol, validate_stream
 from app.services.detection.detection_manager import detection_manager
+from app.services import kvs_service
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
@@ -37,6 +38,8 @@ def list_cameras(db: Session = Depends(get_db)):
             zone_name=c.zone.name if c.zone else "Unknown",
             status=c.status,
             created_at=c.created_at,
+            kvs_status=c.kvs_status,
+            kvs_channel_arn=c.kvs_channel_arn,
         )
         for c in cameras
     ]
@@ -65,6 +68,18 @@ def add_camera(payload: CameraCreate, db: Session = Depends(get_db)):
         zone_id=zone.id,
     )
 
+    # 4. Provision its KVS signaling channel. Best-effort: a KVS failure never
+    # fails camera creation (docs/aws/02_KINESIS_VIDEO_STREAMS.md) — the camera
+    # is fully usable locally either way; kvs_status just records what happened
+    # so it's visible instead of silently missing.
+    kvs_result = kvs_service.ensure_signaling_channel(camera.id)
+    repo.set_kvs_info(
+        camera.id,
+        status=kvs_result.status,
+        arn=kvs_result.arn,
+        error=kvs_result.error,
+    )
+
     return CameraResponse(
         id=camera.id,
         display_name=camera.display_name,
@@ -73,6 +88,8 @@ def add_camera(payload: CameraCreate, db: Session = Depends(get_db)):
         zone_name=zone.name,
         status=camera.status,
         created_at=camera.created_at,
+        kvs_status=kvs_result.status,
+        kvs_channel_arn=kvs_result.arn,
     )
 
 
@@ -90,15 +107,23 @@ def get_camera(camera_id: str, db: Session = Depends(get_db)):
         zone_name=camera.zone.name if camera.zone else "Unknown",
         status=camera.status,
         created_at=camera.created_at,
+        kvs_status=camera.kvs_status,
+        kvs_channel_arn=camera.kvs_channel_arn,
     )
 
 
 @router.delete("/cameras/{camera_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_camera(camera_id: str, db: Session = Depends(get_db)):
     repo = DeviceRepository(db)
+    camera = repo.get_camera(camera_id)
+    channel_arn = camera.kvs_channel_arn if camera else None
+
     deleted = repo.delete_camera(camera_id)
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
+
+    # Best-effort — camera deletion has already succeeded either way.
+    kvs_service.delete_signaling_channel(camera_id, channel_arn=channel_arn)
 
 
 @router.get("/cameras/{camera_id}/proxy")

@@ -46,6 +46,8 @@ class CameraResponse(BaseModel):
     zone_name: str
     status: str
     created_at: datetime
+    kvs_status: Optional[str] = None       # created | exists | failed | skipped
+    kvs_channel_arn: Optional[str] = None
 
     model_config = {"from_attributes": True}
 

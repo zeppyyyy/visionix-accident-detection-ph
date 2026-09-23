@@ -52,6 +52,22 @@ class DeviceRepository:
         self.db.refresh(camera)
         return camera
 
+    def set_kvs_info(
+        self,
+        camera_id: str,
+        *,
+        status: str,
+        arn: Optional[str] = None,
+        error: Optional[str] = None,
+    ) -> None:
+        camera = self.get_camera(camera_id)
+        if camera is None:
+            return
+        camera.kvs_status = status
+        camera.kvs_channel_arn = arn
+        camera.kvs_error = error
+        self.db.commit()
+
     def delete_camera(self, camera_id: str) -> bool:
         camera = self.get_camera(camera_id)
         if camera is None:

@@ -33,6 +33,13 @@ class Camera(Base):
     lng          = Column(Float, nullable=True)
     created_at   = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
+    # KVS signaling channel — provisioned automatically when the camera is
+    # created (see app/services/kvs_service.py). Never store AWS secret keys
+    # here, only the operational metadata (docs/aws/02_KINESIS_VIDEO_STREAMS.md).
+    kvs_channel_arn = Column(String(200), nullable=True)
+    kvs_status      = Column(String(20),  nullable=True)   # created | exists | failed | skipped
+    kvs_error       = Column(String(300), nullable=True)   # last failure reason, if any
+
     zone      = relationship("Zone", back_populates="cameras")
     alerts           = relationship("Alert",          back_populates="camera", lazy="select")
     incidents        = relationship("Incident",       back_populates="camera", lazy="select")
