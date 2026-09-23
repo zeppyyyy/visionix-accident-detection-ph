@@ -3,6 +3,7 @@ import { SearchOutlined, OndemandVideoOutlined, RefreshOutlined } from '@mui/ico
 import { useClipsData } from './hooks/useClipsData'
 import { ClipCard } from './components/ClipCard'
 import { ClipViewer, matchesSearch } from '../../components/detection/AccidentDisplay'
+import { SectionHeader } from '../../components/ui/SectionHeader'
 import type { StoredAccident } from '../../api/accidents'
 
 type StatusFilter = 'all' | StoredAccident['status']
@@ -14,6 +15,34 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'escalated',  label: 'Escalated'  },
   { value: 'pending',    label: 'Pending'    },
 ]
+
+const dayLabel = (iso: string): string => {
+  const d = new Date(iso)
+  const today = new Date()
+  const yesterday = new Date(today)
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  const sameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+
+  if (sameDay(d, today)) return 'Today'
+  if (sameDay(d, yesterday)) return 'Yesterday'
+  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+}
+
+const groupByDay = (clips: StoredAccident[]): { label: string; items: StoredAccident[] }[] => {
+  const groups: { label: string; items: StoredAccident[] }[] = []
+  for (const clip of clips) {
+    const label = dayLabel(clip.detected_at)
+    const last = groups[groups.length - 1]
+    if (last && last.label === label) {
+      last.items.push(clip)
+    } else {
+      groups.push({ label, items: [clip] })
+    }
+  }
+  return groups
+}
 
 export const ClipsPage = () => {
   const { clips, loading, lastUpdated, refresh, loadMore, canLoadMore } = useClipsData()
@@ -123,10 +152,17 @@ export const ClipsPage = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-              {filtered.map((acc, i) => (
-                <div key={acc.id} className={`card-enter anim-delay-${Math.min(i, 5)}`}>
-                  <ClipCard acc={acc} onPlay={() => setPlaying(acc)} />
+            <div className="space-y-5">
+              {groupByDay(filtered).map((group) => (
+                <div key={group.label}>
+                  <SectionHeader title={group.label} className="mb-2 sticky top-0 bg-gray-50/95 backdrop-blur-sm py-1.5 z-10" />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+                    {group.items.map((acc, i) => (
+                      <div key={acc.id} className={`card-enter anim-delay-${Math.min(i, 5)}`}>
+                        <ClipCard acc={acc} onPlay={() => setPlaying(acc)} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
