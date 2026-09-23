@@ -15,11 +15,12 @@ export function SegmentedControl<T extends string>({
   options, value, onChange, className = '',
 }: SegmentedControlProps<T>) {
   return (
-    <div className={`inline-flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 ${className}`}>
+    <div className={`inline-flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 ${className}`} role="group">
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
+          aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
           className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold
             transition-all duration-150 ${

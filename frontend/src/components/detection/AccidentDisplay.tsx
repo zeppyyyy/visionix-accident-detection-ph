@@ -1,6 +1,6 @@
 // Shared accident/clip display helpers — extracted from AlertsPage so any page
 // that lists or replays accident events (AlertsPage's "All Accidents" tab,
-// ClipsPage) uses the exact same status styling, formatting, and player modal
+// ClipsPage) uses the exact same status styling, formatting, and detail content
 // instead of drifting copies.
 import { DirectionsCarOutlined } from '@mui/icons-material'
 import { getClipUrl, getSnapshotUrl, type StoredAccident } from '../../api/accidents'

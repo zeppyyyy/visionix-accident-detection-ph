@@ -208,6 +208,7 @@ const AlertRow = ({
     <button
       type="button"
       onClick={onSelect}
+      aria-current={selected ? 'true' : undefined}
       className={`w-full flex items-stretch text-left transition-colors ${
         selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
       }`}
@@ -266,6 +267,7 @@ const PendingRow = ({
     <button
       type="button"
       onClick={onSelect}
+      aria-current={selected ? 'true' : undefined}
       className={`w-full flex items-stretch text-left transition-colors ${
         selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
       }`}
@@ -337,6 +339,7 @@ const HistoryRow = ({
     <button
       type="button"
       onClick={onSelect}
+      aria-current={selected ? 'true' : undefined}
       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
         selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
       }`}
@@ -726,6 +729,7 @@ export const AlertsPage = () => {
                 Back to list
               </button>
               <AccidentDetailPanel
+                key={selectedAcc.id}
                 acc={selectedAcc}
                 tab={tab}
                 onReviewed={(id, action) => {

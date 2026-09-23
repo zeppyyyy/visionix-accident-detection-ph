@@ -24,13 +24,13 @@ export const Sheet = ({ open, onClose, children }: SheetProps) => {
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl sm:mb-0 mb-0 bg-white rounded-t-2xl sm:rounded-2xl
+        className="w-full sm:max-w-2xl sm:mb-0 mb-0 bg-[#111] rounded-t-2xl sm:rounded-2xl
           shadow-2xl overflow-hidden max-h-[90vh] flex flex-col card-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle — visual affordance only, no touch-drag gesture (click backdrop or Escape to close) */}
         <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0">
-          <div className="w-9 h-1 rounded-full bg-gray-300" />
+          <div className="w-9 h-1 rounded-full bg-white/30" />
         </div>
         <div className="overflow-y-auto">
           {children}
