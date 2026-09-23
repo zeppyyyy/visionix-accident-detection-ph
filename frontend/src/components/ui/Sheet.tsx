@@ -1,6 +1,7 @@
 // frontend/src/components/ui/Sheet.tsx
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { CloseOutlined } from '@mui/icons-material'
 
 interface SheetProps {
   open:    boolean
@@ -24,7 +25,9 @@ export const Sheet = ({ open, onClose, children }: SheetProps) => {
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl sm:mb-0 mb-0 bg-[#111] rounded-t-2xl sm:rounded-2xl
+        role="dialog"
+        aria-modal="true"
+        className="relative w-full sm:max-w-2xl sm:mb-0 mb-0 bg-[#111] rounded-t-2xl sm:rounded-2xl
           shadow-2xl overflow-hidden max-h-[90vh] flex flex-col card-enter"
         onClick={(e) => e.stopPropagation()}
       >
@@ -32,6 +35,15 @@ export const Sheet = ({ open, onClose, children }: SheetProps) => {
         <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0">
           <div className="w-9 h-1 rounded-full bg-white/30" />
         </div>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80
+            text-white/70 hover:text-white flex items-center justify-center transition-colors"
+        >
+          <CloseOutlined style={{ fontSize: 16 }} />
+        </button>
         <div className="overflow-y-auto">
           {children}
         </div>
