@@ -2,6 +2,7 @@
 // that lists or replays accident events (AlertsPage's "All Accidents" tab,
 // ClipsPage) uses the exact same status styling, formatting, and detail content
 // instead of drifting copies.
+import { useState } from 'react'
 import { DirectionsCarOutlined } from '@mui/icons-material'
 import { getClipUrl, getSnapshotUrl, type StoredAccident } from '../../api/accidents'
 import { StatusBadge } from '../ui/StatusBadge'
@@ -86,51 +87,82 @@ export const VehicleChips = ({ vehicles }: { vehicles: StoredAccident['vehicles'
  * of its own, so the same content works inside Sheet (Clips) or a plain
  * inline panel (Alerts' master-detail). The wrapper owns open/close.
  */
-export const AccidentDetailContent = ({ acc }: { acc: StoredAccident }) => (
-  <div className="bg-[#111] rounded-2xl overflow-hidden">
-    {/* Video */}
-    <div className="relative aspect-video bg-black">
-      {acc.clip_path ? (
-        <video
-          key={acc.clip_path}
-          src={getClipUrl(acc.id, acc.clip_path)}
-          controls
-          autoPlay
-          playsInline
-          className="absolute inset-0 w-full h-full object-contain"
-        />
-      ) : (
-        acc.snapshot_path ? (
-          <img
-            src={getSnapshotUrl(acc.id, acc.snapshot_path)}
-            alt="Snapshot"
+export const AccidentDetailContent = ({
+  acc, autoPlay = true,
+}: {
+  acc:       StoredAccident
+  autoPlay?: boolean
+}) => {
+  const [failedClip, setFailedClip] = useState<string | null>(null)
+  const videoErr = failedClip === acc.clip_path
+  const showVideo = !!acc.clip_path && !videoErr
+  const hasSnapshot = !!acc.snapshot_path
+
+  return (
+    <div className="bg-[#111] rounded-2xl overflow-hidden">
+      {/* Video */}
+      <div className="relative aspect-video bg-black">
+        {showVideo ? (
+          <video
+            key={acc.clip_path}
+            src={getClipUrl(acc.id, acc.clip_path!)}
+            controls
+            autoPlay={autoPlay}
+            preload={autoPlay ? undefined : 'metadata'}
+            playsInline
+            onError={() => setFailedClip(acc.clip_path)}
             className="absolute inset-0 w-full h-full object-contain"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-white/30 text-sm">No media available</span>
-          </div>
-        )
-      )}
-    </div>
-
-    {/* Info */}
-    <div className="px-4 py-3 flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <StatusBadge status={acc.status} />
-          <span className="text-[10px] text-gray-500 font-mono">#{acc.id}</span>
-          <span className="text-[10px] text-gray-400">{fmtAbsolute(acc.detected_at)}</span>
-        </div>
-        <p className="text-white text-sm font-semibold capitalize">
-          {vehicleTitle(acc)}
-        </p>
-        <p className="text-gray-400 text-xs mt-0.5">
-          {acc.camera_id}{acc.zone_name ? ` · ${acc.zone_name}` : ''}
-          {' · '}{Math.round(acc.confidence * 100)}% confidence
-        </p>
+          <>
+            {hasSnapshot && (
+              <img
+                src={getSnapshotUrl(acc.id, acc.snapshot_path!)}
+                alt="Snapshot"
+                className="absolute inset-0 w-full h-full object-contain"
+              />
+            )}
+            <div className={hasSnapshot
+              ? 'absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/60 rounded-full px-2.5 py-1'
+              : 'absolute inset-0 flex items-center justify-center gap-2'}
+            >
+              {videoErr ? (
+                <span className={hasSnapshot ? 'text-[11px] text-white/70' : 'text-sm text-white/30'}>
+                  Clip unavailable
+                </span>
+              ) : (
+                <>
+                  <div className={`border border-white/30 border-t-white/70 rounded-full animate-spin ${
+                    hasSnapshot ? 'w-3 h-3' : 'w-4 h-4'
+                  }`} />
+                  <span className={hasSnapshot ? 'text-[11px] text-white/70' : 'text-sm text-white/30'}>
+                    Clip processing…
+                  </span>
+                </>
+              )}
+            </div>
+          </>
+        )}
       </div>
-      <VehicleChips vehicles={acc.vehicles} />
+
+      {/* Info */}
+      <div className="px-4 py-3 flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <StatusBadge status={acc.status} />
+            <span className="text-[10px] text-gray-500 font-mono">#{acc.id}</span>
+            <span className="text-[10px] text-gray-400">{fmtAbsolute(acc.detected_at)}</span>
+          </div>
+          <p className="text-white text-sm font-semibold capitalize">
+            {vehicleTitle(acc)}
+          </p>
+          <p className="text-gray-400 text-xs mt-0.5">
+            {acc.camera_id}{acc.zone_name ? ` · ${acc.zone_name}` : ''}
+            {' · '}{Math.round(acc.confidence * 100)}% confidence
+          </p>
+        </div>
+        <VehicleChips vehicles={acc.vehicles} />
+      </div>
     </div>
-  </div>
-)
+  )
+}
