@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { SearchOutlined, OndemandVideoOutlined, RefreshOutlined } from '@mui/icons-material'
 import { useClipsData } from './hooks/useClipsData'
 import { ClipCard } from './components/ClipCard'
-import { ClipViewer, matchesSearch } from '../../components/detection/AccidentDisplay'
+import { AccidentDetailContent, matchesSearch } from '../../components/detection/AccidentDisplay'
+import { Sheet } from '../../components/ui/Sheet'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import type { StoredAccident } from '../../api/accidents'
@@ -172,7 +173,9 @@ export const ClipsPage = () => {
         )}
       </div>
 
-      {playing && <ClipViewer acc={playing} onClose={() => setPlaying(null)} />}
+      <Sheet open={playing !== null} onClose={() => setPlaying(null)}>
+        {playing && <AccidentDetailContent acc={playing} />}
+      </Sheet>
     </div>
   )
 }
