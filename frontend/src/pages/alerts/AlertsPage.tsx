@@ -396,6 +396,89 @@ const ListHeader = ({ left, right }: { left: string; right: string }) => (
   </div>
 )
 
+// ── Detail panel (master-detail right column) ─────────────────────────────────
+
+const AccidentDetailPanel = ({
+  acc,
+  tab,
+  onReviewed,
+}: {
+  acc:        StoredAccident
+  tab:        Tab
+  onReviewed: (id: number, action: ReviewAction) => void
+}) => {
+  const [busy, setBusy] = useState(false)
+
+  const act = async (action: ReviewAction) => {
+    setBusy(true)
+    try {
+      await reviewAccident(acc.id, action)
+      onReviewed(acc.id, action)
+    } catch { /* keep on error */ }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <div className="flex flex-col">
+      <AccidentDetailContent acc={acc} />
+
+      {/* Actions — differ by which tab this accident came from */}
+      <div className="px-4 py-3 border-t border-gray-100">
+        {tab === 'pending' ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act('confirm')}
+              className="flex items-center gap-1.5 text-xs font-semibold text-white
+                bg-red-600 hover:bg-red-700 rounded-lg px-3 py-2 transition-colors disabled:opacity-40"
+            >
+              <CheckCircleOutlined style={{ fontSize: 14 }} />
+              Confirm
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act('escalate')}
+              className="flex items-center gap-1.5 text-xs font-semibold text-white
+                bg-orange-500 hover:bg-orange-600 rounded-lg px-3 py-2 transition-colors disabled:opacity-40"
+            >
+              <ArrowUpwardOutlined style={{ fontSize: 14 }} />
+              Escalate
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act('reject')}
+              className="flex items-center gap-1.5 text-xs font-medium text-gray-600
+                bg-gray-100 hover:bg-gray-200 rounded-lg px-3 py-2 transition-colors disabled:opacity-40"
+            >
+              <CancelOutlined style={{ fontSize: 14 }} />
+              Reject
+            </button>
+          </div>
+        ) : tab === 'alerts' ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => act('reject')}
+            className="flex items-center gap-1.5 text-xs font-medium text-gray-500
+              bg-white border border-gray-200 hover:border-gray-300 hover:text-gray-700
+              rounded-lg px-3 py-2 transition-colors disabled:opacity-40"
+          >
+            <CancelOutlined style={{ fontSize: 14 }} />
+            Mark as False Positive
+          </button>
+        ) : (
+          <p className="text-[11px] text-gray-400">
+            Historical record — no further action available.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export const AlertsPage = () => {
@@ -630,10 +713,18 @@ export const AlertsPage = () => {
             )}
           </div>
 
-          {/* Detail column — see Task 12 for its content */}
+          {/* Detail column */}
           {selectedAcc && (
             <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto">
-              {/* AccidentDetailPanel goes here — added in Task 12 */}
+              <AccidentDetailPanel
+                acc={selectedAcc}
+                tab={tab}
+                onReviewed={(id, action) => {
+                  setSelectedId(null)
+                  if (tab === 'pending') handleReviewed(id, action)
+                  else if (tab === 'alerts') handleConfirmedReviewed(id)
+                }}
+              />
             </div>
           )}
         </div>
