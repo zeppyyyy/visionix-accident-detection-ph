@@ -1,3 +1,5 @@
+import { Card } from '../../../components/ui/Card'
+
 const VW  = 240
 const VH  = 96
 const PAD = { l: 22, r: 8, t: 20, b: 26 }
@@ -16,7 +18,7 @@ export const ResponseDistChart = ({ data }: ResponseDistChartProps) => {
   const BAR_W    = Math.min(28, STEP - 6)
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 card-enter anim-delay-3">
+    <Card padded={false} className="p-3 card-enter anim-delay-3">
       <div className="flex items-center justify-between mb-0.5">
         <h3 className="text-sm font-semibold text-gray-800">Response Distribution</h3>
         <span className="text-[10px] text-gray-400 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full">
@@ -56,7 +58,7 @@ export const ResponseDistChart = ({ data }: ResponseDistChartProps) => {
           )
         })}
       </svg>
-    </div>
+    </Card>
   )
 }
 

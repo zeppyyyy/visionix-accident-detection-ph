@@ -1,4 +1,5 @@
 import type { DayPoint } from '../data'
+import { Card } from '../../../components/ui/Card'
 
 const PAD = { l: 44, r: 28, t: 28, b: 36 }
 const VW  = 640
@@ -63,7 +64,7 @@ export const TrendChart = ({ data, prevData }: TrendChartProps) => {
   }).reverse()
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 card-enter anim-delay-1">
+    <Card padded={false} className="p-3 card-enter anim-delay-1">
       {/* Header */}
       <div className="flex items-start justify-between mb-2">
         <div>
@@ -159,7 +160,7 @@ export const TrendChart = ({ data, prevData }: TrendChartProps) => {
           )}
         </g>
       </svg>
-    </div>
+    </Card>
   )
 }
 

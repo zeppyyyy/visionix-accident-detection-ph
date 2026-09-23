@@ -3,6 +3,7 @@ import { FiberManualRecord } from '@mui/icons-material'
 import PlayArrowIcon         from '@mui/icons-material/PlayArrow'
 import type { IncidentRecord, Severity } from '../data'
 import { ClipModal } from './ClipModal'
+import { Card } from '../../../components/ui/Card'
 
 type Filter = 'all' | Severity
 
@@ -40,7 +41,7 @@ export const IncidentLog = ({ incidents }: { incidents: IncidentRecord[] }) => {
 
   return (
     <>
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-enter anim-delay-5">
+      <Card padded={false} className="overflow-hidden card-enter anim-delay-5">
         {/* Header */}
         <div className="px-3 pt-3 pb-2 flex items-center justify-between border-b border-gray-100">
           <div>
@@ -157,7 +158,7 @@ export const IncidentLog = ({ incidents }: { incidents: IncidentRecord[] }) => {
             </div>
           )}
         </div>
-      </div>
+      </Card>
 
       {activeClip && (
         <ClipModal incident={activeClip} onClose={() => setActiveClip(null)} />

@@ -1,4 +1,5 @@
 import type { PerformanceData, PerfPoint } from '../../../api/reports'
+import { Card } from '../../../components/ui/Card'
 
 // ── Metric card ───────────────────────────────────────────────────────────────
 
@@ -19,8 +20,9 @@ const MetricCard = ({
   const deltaGood = delta !== null ? (lowerIsBetter ? delta <= 0 : delta >= 0) : null
 
   return (
-    <div
-      className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col"
+    <Card
+      padded={false}
+      className="p-3 flex flex-col"
       style={{ borderTop: `3px solid ${accentColor}` }}
     >
       <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.08em] mb-2">
@@ -40,7 +42,7 @@ const MetricCard = ({
       )}
 
       <p className="text-[9px] text-gray-400 mt-auto pt-2 leading-relaxed">{description}</p>
-    </div>
+    </Card>
   )
 }
 
@@ -167,7 +169,7 @@ export const DetectionMetricsPanel = ({ data }: Props) => {
     : null
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 card-enter anim-delay-1">
+    <Card className="card-enter anim-delay-1">
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -216,8 +218,9 @@ export const DetectionMetricsPanel = ({ data }: Props) => {
           accentColor="#f97316"
           lowerIsBetter
         />
-        <div
-          className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col"
+        <Card
+          padded={false}
+          className="p-3 flex flex-col"
           style={{ borderTop: '3px solid #22c55e' }}
         >
           <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.08em] mb-2">
@@ -229,7 +232,7 @@ export const DetectionMetricsPanel = ({ data }: Props) => {
           <p className="text-[9px] text-gray-400 mt-auto pt-2 leading-relaxed">
             Average time from AI detection to human review decision
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* Precision + response-time trend chart */}
@@ -247,7 +250,7 @@ export const DetectionMetricsPanel = ({ data }: Props) => {
         </div>
         <PrecisionTrend data={data.precisionTrend} rtData={data.responseTimeTrend} />
       </div>
-    </div>
+    </Card>
   )
 }
 

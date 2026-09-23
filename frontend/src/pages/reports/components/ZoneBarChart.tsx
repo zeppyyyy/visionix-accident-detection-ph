@@ -1,3 +1,5 @@
+import { Card } from '../../../components/ui/Card'
+
 const COLOR_BG: Record<string, string> = {
   '#008080': 'bg-[#008080]',
   '#3b82f6': 'bg-blue-500',
@@ -14,7 +16,7 @@ export const ZoneBarChart = ({ data }: ZoneBarChartProps) => {
   const max   = Math.max(...data.map((z) => z.value), 1)
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 card-enter anim-delay-3">
+    <Card padded={false} className="p-3 card-enter anim-delay-3">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-800">By Zone</h3>
         <span className="text-[10px] text-gray-400 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full">
@@ -55,7 +57,7 @@ export const ZoneBarChart = ({ data }: ZoneBarChartProps) => {
           )
         })}
       </div>
-    </div>
+    </Card>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { UnfoldMoreOutlined } from '@mui/icons-material'
 import type { CameraPerf, CameraStatus } from '../data'
+import { Card } from '../../../components/ui/Card'
 
 type SortKey = 'name' | 'uptime' | 'incidents'
 
@@ -53,7 +54,7 @@ export const CameraTable = ({ cameras }: { cameras: CameraPerf[] }) => {
   })
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-enter anim-delay-3">
+    <Card padded={false} className="overflow-hidden card-enter anim-delay-3">
       <div className="px-3 pt-3 pb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-800">Camera Performance</h3>
         <span className="text-[10px] text-gray-400 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full">
@@ -119,7 +120,7 @@ export const CameraTable = ({ cameras }: { cameras: CameraPerf[] }) => {
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   )
 }
 

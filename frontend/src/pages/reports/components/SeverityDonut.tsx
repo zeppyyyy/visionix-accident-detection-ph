@@ -1,3 +1,5 @@
+import { Card } from '../../../components/ui/Card'
+
 const R   = 54
 const CX  = 80
 const CY  = 80
@@ -32,7 +34,7 @@ export const SeverityDonut = ({ data, prevData }: SeverityDonutProps) => {
   }))
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col card-enter anim-delay-2">
+    <Card padded={false} className="p-3 flex flex-col card-enter anim-delay-2">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-800">By Severity</h3>
         <span className="text-[10px] text-gray-400 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full">
@@ -101,7 +103,7 @@ export const SeverityDonut = ({ data, prevData }: SeverityDonutProps) => {
           <p className="text-[9px] text-gray-400 mt-0.5">vs. previous period</p>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }
 
