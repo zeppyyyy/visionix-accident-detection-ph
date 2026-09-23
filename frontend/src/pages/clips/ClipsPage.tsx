@@ -4,6 +4,7 @@ import { useClipsData } from './hooks/useClipsData'
 import { ClipCard } from './components/ClipCard'
 import { ClipViewer, matchesSearch } from '../../components/detection/AccidentDisplay'
 import { SectionHeader } from '../../components/ui/SectionHeader'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import type { StoredAccident } from '../../api/accidents'
 
 type StatusFilter = 'all' | StoredAccident['status']
@@ -111,23 +112,12 @@ export const ClipsPage = () => {
               focus:ring-1 focus:ring-gray-400 focus:border-gray-400 transition-colors"
           />
         </div>
-        <div className="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden shrink-0">
-          {STATUS_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setStatus(opt.value)}
-              className={`px-3 py-1.5 text-xs font-medium border-r border-gray-100 last:border-r-0
-                transition-colors ${
-                status === opt.value
-                  ? 'bg-gray-900 text-white'
-                  : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          options={STATUS_OPTIONS}
+          value={status}
+          onChange={setStatus}
+          className="shrink-0"
+        />
       </div>
 
       {/* Grid — fills remaining space and scrolls independently */}
