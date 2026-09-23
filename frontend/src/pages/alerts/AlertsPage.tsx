@@ -5,7 +5,7 @@ import {
   HourglassEmptyOutlined, SearchOutlined, RefreshOutlined,
   VideocamOutlined, PlaceOutlined,
   CheckCircleOutlined, CancelOutlined, ArrowUpwardOutlined,
-  PlayCircleOutlineOutlined,
+  PlayCircleOutlineOutlined, ChevronRightOutlined,
 } from '@mui/icons-material'
 import {
   fetchConfirmedAccidents, fetchPendingAccidents, fetchAccidents,
@@ -716,6 +716,15 @@ export const AlertsPage = () => {
           {/* Detail column */}
           {selectedAcc && (
             <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto">
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="lg:hidden flex items-center gap-1 px-4 py-2.5 text-xs font-medium
+                  text-gray-500 hover:text-gray-700 border-b border-gray-100"
+              >
+                <ChevronRightOutlined style={{ fontSize: 14 }} className="rotate-180" />
+                Back to list
+              </button>
               <AccidentDetailPanel
                 acc={selectedAcc}
                 tab={tab}
