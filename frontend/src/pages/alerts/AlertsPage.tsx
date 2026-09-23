@@ -1,22 +1,23 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
-  ReportOutlined, WarningAmberOutlined, HistoryOutlined,
+  ReportOutlined, HistoryOutlined,
   HourglassEmptyOutlined, SearchOutlined, RefreshOutlined,
   VideocamOutlined, PlaceOutlined,
   CheckCircleOutlined, CancelOutlined, ArrowUpwardOutlined,
-  ChevronRightOutlined, PlayCircleOutlineOutlined,
+  PlayCircleOutlineOutlined,
 } from '@mui/icons-material'
 import {
   fetchConfirmedAccidents, fetchPendingAccidents, fetchAccidents,
-  reviewAccident, getSnapshotUrl, getClipUrl,
+  reviewAccident, getSnapshotUrl,
   type StoredAccident, type ReviewAction,
 } from '../../api/accidents'
 import { useConfirmedCount } from '../../contexts/DetectionContext'
 import {
-  STATUS_LABEL, ClipViewer, VehicleChips,
-  vehicleTitle, timeAgo, fmtAbsolute, matchesSearch,
+  AccidentDetailContent,
+  vehicleTitle, timeAgo, matchesSearch,
 } from '../../components/detection/AccidentDisplay'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 
 const CONFIRMED_POLL_MS = 5_000
@@ -412,6 +413,7 @@ export const AlertsPage = () => {
   const [search,   setSearch]   = useState('')
   const [severity, setSeverity] = useState<SevFilter>('all')
   const [time,     setTime]     = useState<TimeFilter>('24h')
+  const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const { clear: clearConfirmed } = useConfirmedCount()
 
@@ -465,6 +467,7 @@ export const AlertsPage = () => {
     setTab(t)
     setSearch('')
     setSeverity('all')
+    setSelectedId(null)
     setSearchParams(t === 'alerts' ? {} : { tab: t }, { replace: true })
   }
 
@@ -504,6 +507,9 @@ export const AlertsPage = () => {
   const count             = tab === 'alerts' ? filteredConfirmed.length
                           : tab === 'pending' ? filteredPending.length
                           : filteredHistory.length
+
+  const currentList = tab === 'alerts' ? filteredConfirmed : tab === 'pending' ? filteredPending : filteredHistory
+  const selectedAcc = currentList.find((a) => a.id === selectedId) ?? null
 
   return (
     <div className="
@@ -546,31 +552,16 @@ export const AlertsPage = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-end border-b border-gray-200 gap-0 shrink-0">
-        {([
-          { t: 'alerts'  as Tab, label: 'Live Alerts',    count: confirmed.length, color: 'bg-red-100 text-red-700',    icon: null },
-          { t: 'pending' as Tab, label: 'Pending Review', count: pending.length,   color: 'bg-amber-100 text-amber-700', icon: null },
-          { t: 'history' as Tab, label: 'All Accidents',  count: history.length,   color: 'bg-gray-100 text-gray-600',  icon: <HistoryOutlined style={{ fontSize: 14 }} /> },
-        ] as const).map(({ t, label, count: c, color, icon }) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => handleTabChange(t)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium
-              border-b-2 -mb-px transition-colors ${
-              tab === t
-                ? 'border-gray-900 text-gray-900'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            }`}
-          >
-            {icon}{label}
-            {c > 0 && (
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none ${color}`}>
-                {c}
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="shrink-0">
+        <SegmentedControl
+          options={[
+            { value: 'alerts' as Tab,  label: 'Live Alerts',    badge: confirmed.length },
+            { value: 'pending' as Tab, label: 'Pending Review', badge: pending.length   },
+            { value: 'history' as Tab, label: 'All Accidents',  badge: history.length   },
+          ]}
+          value={tab}
+          onChange={handleTabChange}
+        />
       </div>
 
       {/* Filters */}
@@ -583,7 +574,7 @@ export const AlertsPage = () => {
         />
       </div>
 
-      {/* List — fills remaining space and scrolls independently */}
+      {/* Master-detail — narrows to a single column below lg */}
       {loading ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-2">
           <div className="w-4 h-4 border-2 border-gray-200 border-t-gray-500
@@ -591,55 +582,59 @@ export const AlertsPage = () => {
           <p className="text-xs text-gray-400">Loading…</p>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg
-          overflow-y-auto">
-          {tab === 'alerts' ? (
-            filteredConfirmed.length === 0 ? (
-              <EmptyState filtered={isFiltered} tab="alerts" />
+        <div className="flex-1 min-h-0 flex gap-3">
+          {/* List column — full width until a row is selected on narrow screens */}
+          <div className={`min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto
+            ${selectedAcc ? 'hidden lg:block lg:w-[22rem] lg:shrink-0' : 'flex-1'}`}>
+            {tab === 'alerts' ? (
+              filteredConfirmed.length === 0 ? (
+                <EmptyState filtered={isFiltered} tab="alerts" />
+              ) : (
+                <>
+                  <ListHeader
+                    left={`Confirmed · confidence ≥ ${confirmed[0] ? Math.round(confirmed[0].confirmed_threshold * 100) : 0}%`}
+                    right={`${count} result${count !== 1 ? 's' : ''}`}
+                  />
+                  {filteredConfirmed.map((a) => (
+                    <AlertRow key={a.id} acc={a} selected={a.id === selectedId} onSelect={() => setSelectedId(a.id)} />
+                  ))}
+                </>
+              )
+            ) : tab === 'pending' ? (
+              filteredPending.length === 0 ? (
+                <EmptyState filtered={isPendingFiltered} tab="pending" />
+              ) : (
+                <>
+                  <ListHeader left="Awaiting verification" right={`${count} item${count !== 1 ? 's' : ''}`} />
+                  {filteredPending.map((a) => (
+                    <PendingRow key={a.id} acc={a} selected={a.id === selectedId} onSelect={() => setSelectedId(a.id)} />
+                  ))}
+                </>
+              )
             ) : (
-              <>
-                <ListHeader
-                  left={`Confirmed events · confidence ≥ ${confirmed[0] ? Math.round(confirmed[0].confirmed_threshold * 100) : 0}%`}
-                  right={`${count} result${count !== 1 ? 's' : ''}`}
-                />
-                {filteredConfirmed.map((a) => (
-                  <AlertRow key={a.id} acc={a} onReviewed={handleConfirmedReviewed} />
-                ))}
-              </>
-            )
-          ) : tab === 'pending' ? (
-            filteredPending.length === 0 ? (
-              <EmptyState filtered={isPendingFiltered} tab="pending" />
-            ) : (
-              <>
-                <ListHeader
-                  left="Awaiting verification · sorted newest first"
-                  right={`${count} item${count !== 1 ? 's' : ''}`}
-                />
-                {filteredPending.map((a) => (
-                  <PendingRow key={a.id} acc={a} onReviewed={handleReviewed} />
-                ))}
-              </>
-            )
-          ) : (
-            filteredHistory.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-16 text-center">
-                <HistoryOutlined style={{ fontSize: 28 }} className="text-gray-200" />
-                <p className="text-sm font-medium text-gray-400">
-                  {isHistoryFiltered ? 'No results match your search' : 'No accident records yet'}
-                </p>
-              </div>
-            ) : (
-              <>
-                <ListHeader
-                  left={`All accident events · newest first · click Play Clip to watch`}
-                  right={`${count} record${count !== 1 ? 's' : ''}`}
-                />
-                {filteredHistory.map((a) => (
-                  <HistoryRow key={a.id} acc={a} />
-                ))}
-              </>
-            )
+              filteredHistory.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-16 text-center">
+                  <HistoryOutlined style={{ fontSize: 28 }} className="text-gray-200" />
+                  <p className="text-sm font-medium text-gray-400">
+                    {isHistoryFiltered ? 'No results match your search' : 'No accident records yet'}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <ListHeader left="All accident events · newest first" right={`${count} record${count !== 1 ? 's' : ''}`} />
+                  {filteredHistory.map((a) => (
+                    <HistoryRow key={a.id} acc={a} selected={a.id === selectedId} onSelect={() => setSelectedId(a.id)} />
+                  ))}
+                </>
+              )
+            )}
+          </div>
+
+          {/* Detail column — see Task 12 for its content */}
+          {selectedAcc && (
+            <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto">
+              {/* AccidentDetailPanel goes here — added in Task 12 */}
+            </div>
           )}
         </div>
       )}
