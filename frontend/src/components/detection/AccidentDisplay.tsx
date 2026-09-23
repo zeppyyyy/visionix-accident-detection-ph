@@ -2,9 +2,9 @@
 // that lists or replays accident events (AlertsPage's "All Accidents" tab,
 // ClipsPage) uses the exact same status styling, formatting, and player modal
 // instead of drifting copies.
-import { useEffect } from 'react'
-import { CloseOutlined, DirectionsCarOutlined } from '@mui/icons-material'
+import { DirectionsCarOutlined } from '@mui/icons-material'
 import { getClipUrl, getSnapshotUrl, type StoredAccident } from '../../api/accidents'
+import { StatusBadge } from '../ui/StatusBadge'
 
 // ── formatting ────────────────────────────────────────────────────────────────
 
@@ -78,82 +78,59 @@ export const VehicleChips = ({ vehicles }: { vehicles: StoredAccident['vehicles'
   </div>
 )
 
-// ── clip viewer modal ─────────────────────────────────────────────────────────
+// ── accident detail content ───────────────────────────────────────────────────
 
-export const ClipViewer = ({ acc, onClose }: { acc: StoredAccident; onClose: () => void }) => {
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
-
-  const sty = STATUS_LABEL[acc.status] ?? STATUS_LABEL.pending
-
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-[#111] rounded-2xl overflow-hidden shadow-2xl w-full max-w-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Video */}
-        <div className="relative aspect-video bg-black">
-          <button
-            type="button"
-            title="Close"
-            onClick={onClose}
-            className="absolute top-3 right-3 z-10 w-8 h-8 bg-black/60 rounded-full
-              flex items-center justify-center text-white/70 hover:text-white
-              hover:bg-black/80 transition-colors"
-          >
-            <CloseOutlined style={{ fontSize: 16 }} />
-          </button>
-          {acc.clip_path ? (
-            <video
-              src={getClipUrl(acc.id, acc.clip_path)}
-              controls
-              autoPlay
-              playsInline
-              className="absolute inset-0 w-full h-full object-contain"
-            />
-          ) : (
-            acc.snapshot_path ? (
-              <img
-                src={getSnapshotUrl(acc.id, acc.snapshot_path)}
-                alt="Snapshot"
-                className="absolute inset-0 w-full h-full object-contain"
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-white/30 text-sm">No media available</span>
-              </div>
-            )
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="px-4 py-3 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border capitalize ${sty.cls}`}>
-                {sty.label}
-              </span>
-              <span className="text-[10px] text-gray-500 font-mono">#{acc.id}</span>
-              <span className="text-[10px] text-gray-400">{fmtAbsolute(acc.detected_at)}</span>
-            </div>
-            <p className="text-white text-sm font-semibold capitalize">
-              {vehicleTitle(acc)}
-            </p>
-            <p className="text-gray-400 text-xs mt-0.5">
-              {acc.camera_id}{acc.zone_name ? ` · ${acc.zone_name}` : ''}
-              {' · '}{Math.round(acc.confidence * 100)}% confidence
-            </p>
+/**
+ * Video + status/vehicle-info content for one accident event. Container-
+ * agnostic on purpose — it renders no overlay/backdrop/close-button chrome
+ * of its own, so the same content works inside Sheet (Clips) or a plain
+ * inline panel (Alerts' master-detail). The wrapper owns open/close.
+ */
+export const AccidentDetailContent = ({ acc }: { acc: StoredAccident }) => (
+  <div className="bg-[#111] rounded-2xl overflow-hidden">
+    {/* Video */}
+    <div className="relative aspect-video bg-black">
+      {acc.clip_path ? (
+        <video
+          key={acc.clip_path}
+          src={getClipUrl(acc.id, acc.clip_path)}
+          controls
+          autoPlay
+          playsInline
+          className="absolute inset-0 w-full h-full object-contain"
+        />
+      ) : (
+        acc.snapshot_path ? (
+          <img
+            src={getSnapshotUrl(acc.id, acc.snapshot_path)}
+            alt="Snapshot"
+            className="absolute inset-0 w-full h-full object-contain"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-white/30 text-sm">No media available</span>
           </div>
-          <VehicleChips vehicles={acc.vehicles} />
-        </div>
-      </div>
+        )
+      )}
     </div>
-  )
-}
+
+    {/* Info */}
+    <div className="px-4 py-3 flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 mb-1 flex-wrap">
+          <StatusBadge status={acc.status} />
+          <span className="text-[10px] text-gray-500 font-mono">#{acc.id}</span>
+          <span className="text-[10px] text-gray-400">{fmtAbsolute(acc.detected_at)}</span>
+        </div>
+        <p className="text-white text-sm font-semibold capitalize">
+          {vehicleTitle(acc)}
+        </p>
+        <p className="text-gray-400 text-xs mt-0.5">
+          {acc.camera_id}{acc.zone_name ? ` · ${acc.zone_name}` : ''}
+          {' · '}{Math.round(acc.confidence * 100)}% confidence
+        </p>
+      </div>
+      <VehicleChips vehicles={acc.vehicles} />
+    </div>
+  </div>
+)
