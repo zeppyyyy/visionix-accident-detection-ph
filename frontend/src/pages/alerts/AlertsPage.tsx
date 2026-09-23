@@ -17,6 +17,7 @@ import {
   STATUS_LABEL, ClipViewer, VehicleChips,
   vehicleTitle, timeAgo, fmtAbsolute, matchesSearch,
 } from '../../components/detection/AccidentDisplay'
+import { StatusBadge } from '../../components/ui/StatusBadge'
 
 const CONFIRMED_POLL_MS = 5_000
 const PENDING_POLL_MS   = 8_000
@@ -188,201 +189,61 @@ const FilterBar = ({
   </div>
 )
 
-// ── Expanded detail panel (shared) ───────────────────────────────────────────
-
-const ExpandedPanel = ({
-  acc, imgErr, setImgErr, actions,
-}: {
-  acc:       StoredAccident
-  imgErr:    boolean
-  setImgErr: (v: boolean) => void
-  actions?:  React.ReactNode
-}) => {
-  const [videoErr, setVideoErr] = useState(false)
-
-  return (
-    <div className="bg-gray-50 border-t border-gray-100 ml-0.5">
-      {/* Video clip */}
-      {acc.clip_path ? (
-        <div className="px-4 pt-3">
-          {videoErr ? (
-            <div className="w-full rounded border border-dashed border-gray-200 bg-gray-100
-              flex items-center justify-center py-5">
-              <span className="text-xs text-gray-400">Clip unavailable</span>
-            </div>
-          ) : (
-            <video
-              key={acc.clip_path}
-              src={getClipUrl(acc.id, acc.clip_path)}
-              controls
-              preload="metadata"
-              className="w-full max-h-64 rounded border border-gray-200 bg-black"
-              onError={() => setVideoErr(true)}
-            />
-          )}
-        </div>
-      ) : (
-        <div className="px-4 pt-3">
-          <div className="w-full rounded border border-dashed border-gray-200 bg-gray-50
-            flex items-center justify-center gap-2 py-4">
-            <div className="w-3 h-3 border border-gray-300 border-t-gray-500 rounded-full animate-spin" />
-            <span className="text-xs text-gray-400">Clip processing…</span>
-          </div>
-        </div>
-      )}
-
-      {/* Snapshot + details */}
-      <div className="flex gap-4 px-4 py-3">
-        <div className="shrink-0 w-28 h-[4.5rem] bg-gray-200 rounded overflow-hidden">
-          {acc.snapshot_path && !imgErr ? (
-            <img
-              src={getSnapshotUrl(acc.id, acc.snapshot_path)}
-              alt="Incident snapshot"
-              className="w-full h-full object-cover"
-              onError={() => setImgErr(true)}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <VideocamOutlined style={{ fontSize: 20 }} className="text-gray-300" />
-            </div>
-          )}
-        </div>
-
-        <div className="flex-1 min-w-0 space-y-2">
-          <VehicleChips vehicles={acc.vehicles} />
-          <p className="text-[11px] text-gray-400 font-mono">
-            {fmtAbsolute(acc.detected_at)}
-            <span className="mx-2 text-gray-300">·</span>
-            Confidence {Math.round(acc.confidence * 100)}%
-            <span className="mx-2 text-gray-300">·</span>
-            #{acc.id}
-          </p>
-          {actions && <div className="flex items-center gap-2 pt-0.5">{actions}</div>}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ── Alert row (confirmed) ─────────────────────────────────────────────────────
 
 const AlertRow = ({
   acc,
-  onReviewed,
+  selected,
+  onSelect,
 }: {
-  acc:          StoredAccident
-  onReviewed?:  (id: number) => void
+  acc:       StoredAccident
+  selected:  boolean
+  onSelect:  () => void
 }) => {
-  const [open,   setOpen]   = useState(false)
-  const [imgErr, setImgErr] = useState(false)
-  const [busy,   setBusy]   = useState(false)
   const priority = toPriority(acc.confidence)
   const cfg      = PRI[priority]
 
-  const handleFalsePositive = async () => {
-    setBusy(true)
-    try {
-      await reviewAccident(acc.id, 'reject')
-      onReviewed?.(acc.id)
-    } catch { /* keep on error */ }
-    finally { setBusy(false) }
-  }
-
   return (
-    <div className="border-b border-gray-100 last:border-b-0 group">
-      <div className="flex items-stretch group-hover:bg-gray-50 transition-colors">
-        {/* Priority stripe */}
-        <div className={`w-0.5 shrink-0 ${cfg.stripe}`} />
-
-        {/* Main content — click to expand */}
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          className="flex-1 flex items-center gap-4 px-4 py-3 min-w-0 text-left
-            focus:outline-none focus-visible:ring-1 focus-visible:ring-inset
-            focus-visible:ring-gray-300"
-        >
-          {/* Priority label */}
-          <div className="flex items-center gap-1.5 shrink-0 w-20">
-            <div className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${cfg.labelColor}`}>
-              {cfg.label}
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`w-full flex items-stretch text-left transition-colors ${
+        selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
+      }`}
+    >
+      <div className={`w-0.5 shrink-0 ${cfg.stripe}`} />
+      <div className="flex-1 flex items-center gap-3 px-4 py-3 min-w-0">
+        <div className="flex items-center gap-1.5 shrink-0 w-20">
+          <div className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+          <span className={`text-[10px] font-bold uppercase tracking-wider ${cfg.labelColor}`}>
+            {cfg.label}
+          </span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-gray-900 truncate capitalize">
+            {vehicleTitle(acc)}
+          </p>
+          <div className="flex items-center gap-3 mt-0.5">
+            <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0">
+              <VideocamOutlined style={{ fontSize: 11 }} />
+              {acc.camera_id}
             </span>
-          </div>
-
-          {/* Title + location */}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate capitalize">
-              {vehicleTitle(acc)}
-            </p>
-            <div className="flex items-center gap-3 mt-0.5">
-              <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0">
-                <VideocamOutlined style={{ fontSize: 11 }} />
-                {acc.camera_id}
+            {acc.zone_name && (
+              <span className="text-[11px] text-gray-400 flex items-center gap-1 truncate">
+                <PlaceOutlined style={{ fontSize: 11 }} />
+                {acc.zone_name}
               </span>
-              {acc.zone_name && (
-                <span className="text-[11px] text-gray-400 flex items-center gap-1 truncate">
-                  <PlaceOutlined style={{ fontSize: 11 }} />
-                  {acc.zone_name}
-                </span>
-              )}
-            </div>
+            )}
           </div>
-
-          {/* Confidence */}
-          <div className="hidden sm:flex flex-col items-end shrink-0 w-12">
-            <span className="text-xs font-mono font-medium text-gray-700">
-              {Math.round(acc.confidence * 100)}%
-            </span>
-            <span className="text-[10px] text-gray-400">conf.</span>
-          </div>
-
-          {/* Time */}
-          <div className="hidden md:flex flex-col items-end shrink-0 w-20 text-right">
-            <span className="text-xs text-gray-600">{timeAgo(acc.detected_at)}</span>
-            <span className="text-[10px] text-gray-400 font-mono">
-              {new Date(acc.detected_at).toLocaleTimeString(undefined, { timeStyle: 'short' })}
-            </span>
-          </div>
-        </button>
-
-        {/* Right side — clip badge + expand chevron */}
-        <div className="flex items-center gap-2 pr-3 shrink-0">
-          {acc.clip_path && (
-            <span className="hidden sm:flex items-center gap-1 text-[10px] text-gray-400
-              bg-gray-100 px-1.5 py-0.5 rounded">
-              <PlayCircleOutlineOutlined style={{ fontSize: 11 }} />
-              clip
-            </span>
-          )}
-          <ChevronRightOutlined
-            style={{ fontSize: 16 }}
-            className={`text-gray-300 transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
-          />
+        </div>
+        <div className="hidden sm:flex flex-col items-end shrink-0 w-16 text-right">
+          <span className="text-xs text-gray-600">{timeAgo(acc.detected_at)}</span>
+          <span className="text-[10px] text-gray-400 font-mono">
+            {Math.round(acc.confidence * 100)}%
+          </span>
         </div>
       </div>
-
-      {open && (
-        <ExpandedPanel
-          acc={acc}
-          imgErr={imgErr}
-          setImgErr={setImgErr}
-          actions={
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleFalsePositive}
-              className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500
-                bg-white border border-gray-200 hover:border-gray-300 hover:text-gray-700
-                rounded px-2.5 py-1.5 transition-colors disabled:opacity-40"
-            >
-              <CancelOutlined style={{ fontSize: 12 }} />
-              Mark as False Positive
-            </button>
-          }
-        />
-      )}
-    </div>
+    </button>
   )
 }
 
@@ -390,136 +251,46 @@ const AlertRow = ({
 
 const PendingRow = ({
   acc,
-  onReviewed,
+  selected,
+  onSelect,
 }: {
-  acc:        StoredAccident
-  onReviewed: (id: number, action: ReviewAction) => void
+  acc:       StoredAccident
+  selected:  boolean
+  onSelect:  () => void
 }) => {
-  const [busy,   setBusy]   = useState(false)
-  const [open,   setOpen]   = useState(false)
-  const [imgErr, setImgErr] = useState(false)
   const pct       = Math.round(acc.confidence * 100)
   const threshold = Math.round(acc.confirmed_threshold * 100)
 
-  const act = async (action: ReviewAction, e: React.MouseEvent) => {
-    e.stopPropagation()
-    setBusy(true)
-    try {
-      await reviewAccident(acc.id, action)
-      onReviewed(acc.id, action)
-    } catch { /* keep on error */ }
-    finally { setBusy(false) }
-  }
-
   return (
-    <div className="border-b border-gray-100 last:border-b-0">
-      <div className="flex items-stretch">
-        {/* Amber stripe */}
-        <div className="w-0.5 shrink-0 bg-amber-400" />
-
-        <div className="flex-1 flex items-center gap-3 px-4 py-3 min-w-0">
-          {/* Status label */}
-          <div className="flex items-center gap-1.5 shrink-0 w-20">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
-              Review
-            </span>
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`w-full flex items-stretch text-left transition-colors ${
+        selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
+      }`}
+    >
+      <div className="w-0.5 shrink-0 bg-amber-400" />
+      <div className="flex-1 px-4 py-3 min-w-0">
+        <div className="flex items-center gap-1.5 mb-0.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Review
+          </span>
+          <span className="text-[10px] text-gray-400 ml-auto">{timeAgo(acc.detected_at)}</span>
+        </div>
+        <p className="text-sm font-medium text-gray-900 truncate capitalize">
+          {vehicleTitle(acc)}
+        </p>
+        <div className="flex items-center gap-2 mt-1.5">
+          <div className="w-20 h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div className="h-full bg-amber-400 rounded-full" style={{ width: `${pct}%` }} />
           </div>
-
-          {/* Title + meta — clickable for expand */}
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="flex-1 min-w-0 text-left focus:outline-none"
-          >
-            <p className="text-sm font-medium text-gray-900 truncate capitalize">
-              {vehicleTitle(acc)}
-            </p>
-            <div className="flex items-center gap-3 mt-0.5">
-              <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0">
-                <VideocamOutlined style={{ fontSize: 11 }} />
-                {acc.camera_id}
-              </span>
-              {acc.zone_name && (
-                <span className="text-[11px] text-gray-400 flex items-center gap-1 truncate">
-                  <PlaceOutlined style={{ fontSize: 11 }} />
-                  {acc.zone_name}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2 mt-1.5">
-              <div className="w-24 h-1 bg-gray-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-amber-400 rounded-full"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <span className="text-[10px] text-gray-400 font-mono shrink-0">
-                {pct}% / {threshold}% to confirm
-              </span>
-            </div>
-          </button>
-
-          {/* Time */}
-          <div className="hidden md:block shrink-0 text-right w-20">
-            <span className="text-xs text-gray-600">{timeAgo(acc.detected_at)}</span>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(e) => act('confirm', e)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-white
-                bg-red-600 hover:bg-red-700 rounded px-2.5 py-1.5 transition-colors
-                disabled:opacity-40"
-            >
-              <CheckCircleOutlined style={{ fontSize: 12 }} />
-              Confirm
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(e) => act('escalate', e)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-white
-                bg-orange-500 hover:bg-orange-600 rounded px-2.5 py-1.5 transition-colors
-                disabled:opacity-40"
-            >
-              <ArrowUpwardOutlined style={{ fontSize: 12 }} />
-              Escalate
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(e) => act('reject', e)}
-              className="flex items-center gap-1 text-[11px] font-medium text-gray-600
-                bg-gray-100 hover:bg-gray-200 rounded px-2.5 py-1.5 transition-colors
-                disabled:opacity-40"
-            >
-              <CancelOutlined style={{ fontSize: 12 }} />
-              Reject
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              className="flex items-center justify-center w-7 h-7 rounded
-                text-gray-300 hover:text-gray-500 hover:bg-gray-100 transition-colors"
-              aria-label="Toggle details"
-            >
-              <ChevronRightOutlined
-                style={{ fontSize: 16 }}
-                className={`transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
-              />
-            </button>
-          </div>
+          <span className="text-[10px] text-gray-400 font-mono shrink-0">
+            {pct}% / {threshold}%
+          </span>
         </div>
       </div>
-
-      {open && (
-        <ExpandedPanel acc={acc} imgErr={imgErr} setImgErr={setImgErr} />
-      )}
-    </div>
+    </button>
   )
 }
 
@@ -550,92 +321,68 @@ const EmptyState = ({ filtered, tab }: { filtered: boolean; tab: Tab }) => (
 
 // ── History row ───────────────────────────────────────────────────────────────
 
-const HistoryRow = ({ acc }: { acc: StoredAccident }) => {
-  const [viewer, setViewer] = useState(false)
+const HistoryRow = ({
+  acc,
+  selected,
+  onSelect,
+}: {
+  acc:       StoredAccident
+  selected:  boolean
+  onSelect:  () => void
+}) => {
   const [imgErr, setImgErr] = useState(false)
-  const sty = STATUS_LABEL[acc.status] ?? STATUS_LABEL.pending
 
   return (
-    <>
-      <div className="flex items-center gap-3 px-4 py-2.5 border-b border-gray-100 last:border-b-0
-        hover:bg-gray-50 transition-colors">
-
-        {/* Status stripe */}
-        <div className={`w-0.5 self-stretch rounded-full shrink-0 ${
-          acc.status === 'confirmed' || acc.status === 'dispatched' ? 'bg-green-400' :
-          acc.status === 'escalated' ? 'bg-orange-400' :
-          acc.status === 'pending'   ? 'bg-amber-400' :
-          acc.status === 'rejected'  ? 'bg-red-400' : 'bg-gray-300'
-        }`} />
-
-        {/* Snapshot thumbnail */}
-        <div className="shrink-0 w-16 h-10 rounded overflow-hidden bg-gray-200">
-          {acc.snapshot_path && !imgErr ? (
-            <img
-              src={getSnapshotUrl(acc.id, acc.snapshot_path)}
-              alt="Snapshot"
-              className="w-full h-full object-cover"
-              onError={() => setImgErr(true)}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <VideocamOutlined style={{ fontSize: 14 }} className="text-gray-300" />
-            </div>
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border capitalize ${sty.cls}`}>
-              {sty.label}
-            </span>
-            <span className="text-xs font-medium text-gray-800 capitalize truncate">
-              {vehicleTitle(acc)}
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-[10px] text-gray-400">
-            <span className="flex items-center gap-0.5">
-              <VideocamOutlined style={{ fontSize: 10 }} />{acc.camera_id}
-            </span>
-            {acc.zone_name && (
-              <span className="flex items-center gap-0.5">
-                <PlaceOutlined style={{ fontSize: 10 }} />{acc.zone_name}
-              </span>
-            )}
-            <span>{timeAgo(acc.detected_at)}</span>
-            <span className="font-mono">{Math.round(acc.confidence * 100)}%</span>
-          </div>
-        </div>
-
-        {/* Clip indicator + play */}
-        {acc.clip_path ? (
-          <button
-            type="button"
-            onClick={() => setViewer(true)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-white
-              bg-[#008080] hover:bg-teal-700 rounded-lg px-3 py-1.5 transition-colors shrink-0"
-          >
-            <PlayCircleOutlineOutlined style={{ fontSize: 14 }} />
-            Play Clip
-          </button>
-        ) : acc.snapshot_path ? (
-          <button
-            type="button"
-            onClick={() => setViewer(true)}
-            className="flex items-center gap-1.5 text-xs font-medium text-gray-500
-              bg-gray-100 hover:bg-gray-200 rounded-lg px-3 py-1.5 transition-colors shrink-0"
-          >
-            <VideocamOutlined style={{ fontSize: 14 }} />
-            Snapshot
-          </button>
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+        selected ? 'bg-[#008080]/5' : 'hover:bg-gray-50'
+      }`}
+    >
+      <div className={`w-0.5 self-stretch rounded-full shrink-0 ${
+        acc.status === 'confirmed' || acc.status === 'dispatched' ? 'bg-green-400' :
+        acc.status === 'escalated' ? 'bg-orange-400' :
+        acc.status === 'pending'   ? 'bg-amber-400' :
+        acc.status === 'rejected'  ? 'bg-red-400' : 'bg-gray-300'
+      }`} />
+      <div className="shrink-0 w-16 h-10 rounded overflow-hidden bg-gray-200">
+        {acc.snapshot_path && !imgErr ? (
+          <img
+            src={getSnapshotUrl(acc.id, acc.snapshot_path)}
+            alt="Snapshot"
+            className="w-full h-full object-cover"
+            onError={() => setImgErr(true)}
+          />
         ) : (
-          <span className="text-[10px] text-gray-300 shrink-0">No media</span>
+          <div className="w-full h-full flex items-center justify-center">
+            <VideocamOutlined style={{ fontSize: 14 }} className="text-gray-300" />
+          </div>
         )}
       </div>
-
-      {viewer && <ClipViewer acc={acc} onClose={() => setViewer(false)} />}
-    </>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+          <StatusBadge status={acc.status} />
+          <span className="text-xs font-medium text-gray-800 capitalize truncate">
+            {vehicleTitle(acc)}
+          </span>
+        </div>
+        <div className="flex items-center gap-3 text-[10px] text-gray-400">
+          <span className="flex items-center gap-0.5">
+            <VideocamOutlined style={{ fontSize: 10 }} />{acc.camera_id}
+          </span>
+          {acc.zone_name && (
+            <span className="flex items-center gap-0.5">
+              <PlaceOutlined style={{ fontSize: 10 }} />{acc.zone_name}
+            </span>
+          )}
+          <span>{timeAgo(acc.detected_at)}</span>
+        </div>
+      </div>
+      {acc.clip_path && (
+        <PlayCircleOutlineOutlined style={{ fontSize: 16 }} className="text-gray-300 shrink-0" />
+      )}
+    </button>
   )
 }
 
