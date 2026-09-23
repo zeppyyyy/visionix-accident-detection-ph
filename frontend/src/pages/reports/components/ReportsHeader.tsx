@@ -1,5 +1,6 @@
 import { FileDownloadOutlined } from '@mui/icons-material'
 import type { TimeRange } from '../data'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 
 interface ReportsHeaderProps {
   range:          TimeRange
@@ -24,22 +25,11 @@ export const ReportsHeader = ({ range, onRangeChange }: ReportsHeaderProps) => (
     </div>
 
     <div className="flex items-center gap-2.5">
-      <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1 gap-0.5 shadow-sm">
-        {RANGES.map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => onRangeChange(r)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              range === r
-                ? 'bg-[#008080] text-white shadow-sm'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        options={RANGES.map((r) => ({ value: r, label: r }))}
+        value={range}
+        onChange={onRangeChange}
+      />
 
       <button
         type="button"
