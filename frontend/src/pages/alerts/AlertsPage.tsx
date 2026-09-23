@@ -284,6 +284,18 @@ const PendingRow = ({
         <p className="text-sm font-medium text-gray-900 truncate capitalize">
           {vehicleTitle(acc)}
         </p>
+        <div className="flex items-center gap-3 mt-0.5">
+          <span className="text-[11px] text-gray-500 flex items-center gap-1 shrink-0">
+            <VideocamOutlined style={{ fontSize: 11 }} />
+            {acc.camera_id}
+          </span>
+          {acc.zone_name && (
+            <span className="text-[11px] text-gray-400 flex items-center gap-1 truncate">
+              <PlaceOutlined style={{ fontSize: 11 }} />
+              {acc.zone_name}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2 mt-1.5">
           <div className="w-20 h-1 bg-gray-200 rounded-full overflow-hidden">
             <div className="h-full bg-amber-400 rounded-full" style={{ width: `${pct}%` }} />
@@ -423,7 +435,7 @@ const AccidentDetailPanel = ({
 
   return (
     <div className="flex flex-col">
-      <AccidentDetailContent acc={acc} />
+      <AccidentDetailContent acc={acc} autoPlay={false} />
 
       {/* Actions — differ by which tab this accident came from */}
       <div className="px-4 py-3 border-t border-gray-100">
@@ -669,9 +681,9 @@ export const AlertsPage = () => {
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex gap-3">
-          {/* List column — full width until a row is selected on narrow screens */}
+          {/* List column — full width below lg until a row is selected; fixed width beside the detail panel at lg+ */}
           <div className={`min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto
-            ${selectedAcc ? 'hidden lg:block lg:w-[22rem] lg:shrink-0' : 'flex-1'}`}>
+            flex-1 lg:flex-none lg:w-[22rem] lg:shrink-0 ${selectedAcc ? 'hidden lg:block' : ''}`}>
             {tab === 'alerts' ? (
               filteredConfirmed.length === 0 ? (
                 <EmptyState filtered={isFiltered} tab="alerts" />
@@ -717,6 +729,12 @@ export const AlertsPage = () => {
           </div>
 
           {/* Detail column */}
+          {!selectedAcc && (
+            <div className="hidden lg:flex flex-1 min-h-0 items-center justify-center
+              bg-white border border-gray-200 rounded-lg">
+              <p className="text-sm text-gray-400">Select an incident to review</p>
+            </div>
+          )}
           {selectedAcc && (
             <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto">
               <button
