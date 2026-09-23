@@ -8,6 +8,7 @@ import { ResponseDistChart }      from './components/ResponseDistChart'
 import { ZoneBarChart }           from './components/ZoneBarChart'
 import { CameraTable }            from './components/CameraTable'
 import { IncidentLog }            from './components/IncidentLog'
+import { SectionHeader }          from '../../components/ui/SectionHeader'
 
 export const ReportsPage = () => {
   const {
@@ -25,13 +26,13 @@ export const ReportsPage = () => {
 
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin-minimal space-y-3 pb-2 pr-0.5">
 
-        {/* Row 1 — KPI summary */}
+        {/* Overview */}
+        <SectionHeader title="Overview" className="px-1" />
         <KpiStrip kpis={kpis} range={range} trend={trend} />
-
-        {/* Row 2 — Detection performance metrics */}
         <DetectionMetricsPanel data={performance} />
 
-        {/* Row 2 — Primary trend + severity breakdown */}
+        {/* Trends */}
+        <SectionHeader title="Trends" className="px-1 pt-2" />
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-8">
             <TrendChart data={trend} prevData={prevTrend} />
@@ -41,7 +42,8 @@ export const ReportsPage = () => {
           </div>
         </div>
 
-        {/* Row 3 — Diagnostics: zone activity · response timing · camera health */}
+        {/* Diagnostics */}
+        <SectionHeader title="Diagnostics" className="px-1 pt-2" />
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-3">
             <ZoneBarChart data={zones} />
@@ -54,7 +56,8 @@ export const ReportsPage = () => {
           </div>
         </div>
 
-        {/* Row 4 — Incident detail log */}
+        {/* Incident Log */}
+        <SectionHeader title="Incident Log" className="px-1 pt-2" />
         <IncidentLog incidents={incidents} />
 
       </div>
