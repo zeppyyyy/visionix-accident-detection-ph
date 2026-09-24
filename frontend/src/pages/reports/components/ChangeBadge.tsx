@@ -17,6 +17,7 @@ export const ChangeBadge = ({ delta, lowerIsBetter = false, digits = 0, unit = '
   const good = lowerIsBetter ? shown < 0 : shown > 0
   return (
     <span
+      role="img"
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
         good ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
       }`}

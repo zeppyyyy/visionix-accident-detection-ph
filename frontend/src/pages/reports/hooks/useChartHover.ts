@@ -23,7 +23,7 @@ export const useChartHover = (xs: number[], vw: number) => {
       setIndex((i) => Math.min((i ?? -1) + 1, xs.length - 1))
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
-      setIndex((i) => Math.max((i ?? xs.length) - 1, 0))
+      setIndex((i) => Math.min(Math.max((i ?? xs.length) - 1, 0), xs.length - 1))
     } else if (e.key === 'Escape') {
       setIndex(null)
     }
@@ -31,12 +31,14 @@ export const useChartHover = (xs: number[], vw: number) => {
 
   const clear = () => setIndex(null)
 
+  // Caller's svg should carry touch-pan-y to support vertical scrolling on touch.
   return {
     index: index !== null && index < xs.length ? index : null,
     handlers: {
       onPointerMove,
       onPointerDown: onPointerMove,
-      onPointerLeave: clear,
+      onPointerLeave: (e: PointerEvent<SVGSVGElement>) => { if (e.pointerType !== 'touch') clear() },
+      onPointerCancel: clear,
       onBlur: clear,
       onKeyDown,
     },

@@ -4,7 +4,7 @@ import { Card } from '../../../components/ui/Card'
 
 /** Every report card: 20px padding, fills its grid cell (h-full) so a row's cards are equal height. */
 export const ReportCard = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <Card padded={false} className={`p-5 h-full flex flex-col print-avoid-break card-enter ${className}`}>
+  <Card padded={false} className={`p-5 h-full flex flex-col print-avoid-break card-enter ![animation-fill-mode:backwards] ${className}`}>
     {children}
   </Card>
 )
