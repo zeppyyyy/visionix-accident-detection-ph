@@ -20,7 +20,7 @@ interface Props {
 
 export const IncidentTrendChart = ({ data, prevData, className = '' }: Props) => {
   const values     = data.map((d) => d.value)
-  const prevValues = prevData.map((d) => d.value)
+  const prevValues = prevData.slice(0, data.length).map((d) => d.value)
   const total      = values.reduce((s, v) => s + v, 0)
   const ticks      = niceTicks(Math.max(...values, ...prevValues, 0))
   const yMax       = ticks[ticks.length - 1]

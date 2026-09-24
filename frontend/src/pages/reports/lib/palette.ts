@@ -5,7 +5,7 @@ export const PALETTE = {
   prev:   '#D1D5DB',
   grid:   '#F3F4F6',
   axis:   '#E5E7EB',
-  label:  '#9CA3AF',
+  label:  '#6B7280',
   ink:    '#111827',
   good:   '#059669',
   warn:   '#F59E0B',

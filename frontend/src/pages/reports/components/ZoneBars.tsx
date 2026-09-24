@@ -24,8 +24,8 @@ export const ZoneBars = ({ data, className = '' }: Props) => {
         <EmptyChart message="No incidents in this period" />
       ) : (
         <ul className="print-expand max-h-[19rem] flex-1 space-y-4 overflow-y-auto pr-1 scrollbar-thin-minimal">
-          {sorted.map((z) => (
-            <li key={z.name}>
+          {sorted.map((z, i) => (
+            <li key={`${z.name}-${i}`}>
               <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate text-gray-700">{z.name}</span>
                 <span className="shrink-0 tabular-nums">

@@ -6,7 +6,7 @@ import { plural } from '../lib/format'
 
 const VW  = 320
 const VH  = 220
-const PAD = { l: 28, r: 8, t: 30, b: 28 }
+const PAD = { l: 28, r: 8, t: 42, b: 28 }
 const BOX = { x: PAD.l, y: PAD.t, w: VW - PAD.l - PAD.r, h: VH - PAD.t - PAD.b }
 
 /** Reviews slower than this are drawn amber. It is a product assumption, shown as a labelled marker. */
@@ -81,7 +81,7 @@ export const ResponseTimes = ({ data, className = '' }: Props) => {
           <g>
             <line x1={BOX.x + slot * targetIdx} y1={BOX.y - 6} x2={BOX.x + slot * targetIdx} y2={BOX.y + BOX.h}
               stroke={PALETTE.label} strokeWidth="1.5" strokeDasharray="4 3" />
-            <text x={BOX.x + slot * targetIdx + 4} y={BOX.y - 10} fontSize="11" fill={PALETTE.label}>
+            <text x={BOX.x + slot * targetIdx + 4} y={BOX.y - 22} fontSize="11" fill={PALETTE.label}>
               {TARGET_MIN} min target
             </text>
           </g>

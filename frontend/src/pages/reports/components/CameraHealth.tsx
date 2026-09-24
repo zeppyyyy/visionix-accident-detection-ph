@@ -32,8 +32,8 @@ export const CameraHealth = ({ cameras, className = '' }: Props) => {
         <EmptyChart message="No cameras registered" />
       ) : (
         <ul className="print-expand max-h-[19rem] flex-1 overflow-y-auto pr-1 scrollbar-thin-minimal">
-          {sorted.map((c) => (
-            <li key={c.name} className="flex items-center gap-3 border-b border-gray-100 py-2.5 last:border-0">
+          {sorted.map((c, i) => (
+            <li key={`${c.name}-${i}`} className="flex items-center gap-3 border-b border-gray-100 py-2.5 last:border-0">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: DOT[c.status] }} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-gray-900">
@@ -44,7 +44,7 @@ export const CameraHealth = ({ cameras, className = '' }: Props) => {
               </div>
               <div className="w-24 shrink-0">
                 <p className="mb-1 text-right text-xs tabular-nums text-gray-700">
-                  {c.uptime > 0 ? `${c.uptime.toFixed(1)}%` : '—'}
+                  {`${c.uptime.toFixed(1)}%`}
                 </p>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
                   <div className="h-full rounded-full"

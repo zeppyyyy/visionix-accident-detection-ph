@@ -39,7 +39,7 @@ export const PrecisionChart = ({ data, className = '' }: Props) => {
 
   return (
     <ReportCard className={className}>
-      <CardTitle title="Precision over time" subtitle="Share of reviewed detections confirmed as real" />
+      <CardTitle title="Precision over time" subtitle={`Share of reviewed detections confirmed as real · dashed line marks ${REFERENCE}%`} />
 
       <div className="relative w-full">
         <svg
@@ -93,8 +93,6 @@ export const PrecisionChart = ({ data, className = '' }: Props) => {
           </ChartTooltip>
         )}
       </div>
-
-      <p className="mt-2 text-xs text-gray-400">Dashed line marks {REFERENCE}% as a reference.</p>
     </ReportCard>
   )
 }

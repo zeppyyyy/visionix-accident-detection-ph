@@ -79,7 +79,7 @@ export const ReviewTimeChart = ({ data, className = '' }: Props) => {
                 height={h}
                 rx="3"
                 fill={PALETTE.accent}
-                opacity={i === null || i === idx ? 0.9 : 0.35}
+                opacity={i === null || i === idx || data[i]?.value == null ? 0.9 : 0.35}
               />
             )
           })}

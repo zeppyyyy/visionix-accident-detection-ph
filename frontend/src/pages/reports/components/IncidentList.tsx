@@ -73,11 +73,13 @@ export const IncidentList = ({ incidents, className = '' }: Props) => {
                 <div className="w-14 shrink-0 text-right text-xs tabular-nums text-gray-700">
                   {inc.responseMin > 0 ? `${inc.responseMin.toFixed(1)}m` : '—'}
                 </div>
-                {inc.status === 'open' && (
-                  <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-                    Open
-                  </span>
-                )}
+                <span className="w-12 shrink-0 text-right">
+                  {inc.status === 'open' && (
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                      Open
+                    </span>
+                  )}
+                </span>
                 {showPlates && (
                   <div className="flex w-28 shrink-0 flex-wrap gap-1">
                     {inc.plates.map((plate) => (
@@ -93,6 +95,7 @@ export const IncidentList = ({ incidents, className = '' }: Props) => {
                     {inc.clip && (
                       <button
                         type="button"
+                        aria-label={`Play clip: ${inc.title}`}
                         onClick={() => setActiveClip(inc)}
                         className="inline-flex items-center gap-1 rounded-full bg-[#008080]/10 px-2.5 py-1 text-[11px] font-semibold text-[#008080] transition-colors hover:bg-[#008080]/20"
                       >
