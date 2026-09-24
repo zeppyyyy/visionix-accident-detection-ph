@@ -85,7 +85,8 @@ function computeKpis(data: ReportsData): ReportsKpis {
 
 export const useReportsData = () => {
   const [range,   setRange]   = useState<TimeRange>('30D')
-  const [data,    setData]    = useState<ReportsData>(EMPTY_DATA)
+  const [loadedRange, setLoadedRange] = useState<TimeRange>('30D')
+  const [data,   setData]    = useState<ReportsData>(EMPTY_DATA)
   const [perf,    setPerf]    = useState<PerformanceData>(EMPTY_PERF)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState<string | null>(null)
@@ -99,6 +100,7 @@ export const useReportsData = () => {
         if (cancelled) return
         setData(d)
         setPerf(p)
+        setLoadedRange(range)
         setError(null)
       })
       .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load') })
@@ -110,6 +112,7 @@ export const useReportsData = () => {
 
   return {
     range,
+    loadedRange,
     setRange,
     loading,
     error,

@@ -26,7 +26,7 @@ const pctText = (v: number | null) => (v == null ? null : `${v.toFixed(1)}%`)
 
 export const ReportsPage = () => {
   const {
-    range, setRange, loading, error, reload,
+    range, loadedRange, setRange, loading, error, reload,
     kpis, trend, prevTrend,
     severity, prevSeverity,
     responseDist,
@@ -38,7 +38,7 @@ export const ReportsPage = () => {
   if (!everLoaded && !loading && !error) setEverLoaded(true)
 
   const headline = buildHeadline({
-    range,
+    range:         loadedRange,
     total:         kpis.total,
     totalDelta:    kpis.totalDelta,
     resRate:       kpis.resRate,
@@ -51,7 +51,7 @@ export const ReportsPage = () => {
   const handleCsv = () => {
     const now = new Date()
     const csv = buildReportCsv({
-      range:       RANGE_LABEL[range],
+      range:       RANGE_LABEL[loadedRange],
       generatedAt: now,
       summary: [
         { label: 'Total incidents',      value: String(kpis.total) },
@@ -66,7 +66,7 @@ export const ReportsPage = () => {
       ],
       incidents,
     })
-    downloadCsv(csvFilename(range, now), csv)
+    downloadCsv(csvFilename(loadedRange, now), csv)
   }
 
   const showContent = everLoaded
@@ -83,7 +83,7 @@ export const ReportsPage = () => {
       />
 
       <p className="hidden text-xs text-gray-500 print:block">
-        {RANGE_LABEL[range]} · generated {new Date().toLocaleString()}
+        {RANGE_LABEL[loadedRange]} · generated {new Date().toLocaleString()}
       </p>
 
       {error && (
