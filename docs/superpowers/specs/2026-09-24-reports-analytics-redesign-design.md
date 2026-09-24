@@ -53,11 +53,15 @@ Decisions already made with the user (this brainstorm):
 
 ## Layout system
 
-- Page: keep the existing fixed shell and inner scroll area. Page padding 24px; **32px between
-  sections; 16px between cards; 20px padding inside every card** (one scale, replaces `p-3`/`p-4`).
-- Each section is one CSS grid (`grid`, `items-stretch`); every card gets `h-full` and is a direct
-  grid child (the `col-span` wrapper divs are removed). Mixed chart+list rows use one fixed row
-  height per section; the taller content scrolls **inside its own card**.
+- Page: **normal document flow inside `AppShell`'s already-scrolling `<main>`** (the page's own
+  `fixed top-[6rem] left-[5rem] ...` box is removed — it ignored the mobile bottom nav and made
+  print impossible). **32px between sections; 16px between cards; 20px padding inside every card**
+  (one scale, replaces `p-3`/`p-4`).
+- Each section is one CSS grid (`grid`, `items-stretch`, `auto-rows-fr` for wrapped rows); every
+  card gets `h-full` and is a direct grid child (the `col-span` wrapper divs are removed), so cards
+  in a row are equal height by construction. Content inside a card is distributed with flex so
+  shorter content does not leave a dead gap; list-type cards (camera health, incident log, zones)
+  cap their own height and scroll **inside the card**.
 - Responsive: 4- and 5-card rows collapse 4→2→1 (5-card: 5→3→2→1); chart rows stack below `lg`;
   cards stay equal-height within each row at every breakpoint.
 - Section header: small uppercase label + one-line plain-language subtitle
@@ -82,7 +86,13 @@ comparison clause without a previous value; no "resolved" clause with 0 incident
 | Total Incidents | count | ± vs previous period (`prevTrend`, real) | sparkline of daily counts, latest day teal |
 | Resolution Rate | % | ± vs previous (`prevSeverity`, real) | slim progress ring |
 | Camera Uptime | % avg | **none** (no real baseline) | slim bar; "N offline · M degraded" |
-| Avg Response Time | minutes | **none** | slim bar with a labelled **target marker (10 min)** — a target, not a comparison |
+| Unresolved | count (critical + warning) | ± vs previous (`prevSeverity`, real; fewer is better) | slim bar of unresolved share |
+
+*Amended during planning:* the originally specified 4th card "Avg Response Time" is dropped from
+Overview. Backend check (`reports.py` `_response_min` / `_avg_response`) shows the incident
+"response time" **and** the performance "avg response" are both `reviewed_at − detected_at`
+(detection → human review) — the same metric — so it appears once, as the **Avg Review Time** card
+in AI accuracy, and the response-time chart is titled "Time to review".
 
 Change badge: arrow + signed number + "vs previous"; green = better, red = worse; direction is always
 also shown as arrow/word so color is not the only cue. Lower-is-better handled per metric.
@@ -108,8 +118,9 @@ also shown as arrow/word so color is not the only cue. Lower-is-better handled p
 
 ### Locations & cameras — 3 equal-height cards
 - **Incidents by zone**: horizontal bars, sorted high→low, value at bar end, single teal color.
-- **Response times**: columns per bucket, direct labels, 10-minute target line; buckets beyond target
-  amber, others teal/neutral.
+- **Time to review** (was "Response times"): columns per bucket (the backend's `< 5m`, `5–10m`,
+  `10–15m`, `15+ m`), direct labels, a dashed 10-minute target line between `5–10m` and `10–15m`;
+  buckets at/after 10 min amber, earlier ones teal.
 - **Camera health**: list sorted worst→best (offline, degraded, online): status dot, name + zone,
   uptime mini-bar + %, last event. Scrolls inside the card.
 
@@ -182,8 +193,8 @@ layout) cannot be verified without a browser here and is handed to the user for 
   confirm it is the right target (it appears as a labelled marker, not a comparison).
 - "Resolved" **teal → green** in charts: a deliberate departure from the existing teal-for-resolved
   convention in this page; confirm.
-- `avgResponseMin` (incident response) and `PerformanceData.avgResponseMin` (detection→review) are
-  different metrics; labels distinguish them ("Avg Response Time" vs "Avg Review Time").
+- Corrected during planning: `avgResponseMin` (incident) and `PerformanceData.avgResponseMin` are the
+  same metric (detection→review); shown once as "Avg Review Time"; Overview's 4th card is "Unresolved".
 - Equal-height rows with scrolling lists mean long camera/incident lists scroll inside their cards;
   needs a real-width visual check.
 - Print stylesheet must target the app's sidebar/topbar elements; exact selectors are confirmed at
