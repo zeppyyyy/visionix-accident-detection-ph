@@ -343,3 +343,19 @@ body {
   transform-origin: left center;
   animation: slideInBar 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0ms) both;
 }
+
+/* ── Print (Reports "Print / save as PDF") ───────────────────────────── */
+@media print {
+  /* hide app chrome: sidebar, mobile bottom nav, top bar */
+  aside, nav, header { display: none !important; }
+  /* let the page flow across pages instead of scrolling inside <main> */
+  main { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  main > div { padding-top: 0 !important; }
+  body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card-enter { animation: none !important; }
+  .trend-line, .trend-area { animation: none !important; }
+  .print-avoid-break { break-inside: avoid; }
+  /* list cards cap their height on screen; print the whole list */
+  .print-expand { max-height: none !important; overflow: visible !important; }
+}
