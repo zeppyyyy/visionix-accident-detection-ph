@@ -17,7 +17,7 @@ export const AgentHeader = ({ onClear, messageCount }: AgentHeaderProps) => (
       </div>
       <div>
         <span className="text-sm font-semibold text-gray-900 tracking-tight">ResCute</span>
-        <p className="text-gray-400 text-[10px] mt-px">ResQ Intelligence Engine</p>
+        <p className="text-gray-400 text-[10px] mt-px">Visionix Intelligence Engine</p>
       </div>
     </div>
 

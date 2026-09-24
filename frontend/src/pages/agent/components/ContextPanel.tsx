@@ -26,7 +26,7 @@ const INCIDENTS = [
 
 const AI_STATS = [
   { label: 'Detection Accuracy', value: '98.4%'     },
-  { label: 'Model',              value: 'ResQ v1.0' },
+  { label: 'Model',              value: 'Visionix v1.0' },
   { label: 'Avg Response',       value: '8.4 min'   },
   { label: 'Storage Used',       value: '62%'       },
 ]

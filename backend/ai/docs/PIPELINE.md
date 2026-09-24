@@ -1,4 +1,4 @@
-# ResQ AI Pipeline — Accident Classifier
+# Visionix AI Pipeline — Accident Classifier
 
 End-to-end documentation for the CNN-based accident classification pipeline:
 dataset acquisition → preprocessing → training → evaluation → deployment.

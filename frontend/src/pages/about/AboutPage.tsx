@@ -96,7 +96,7 @@ const HOW_IT_WORKS = [
 const TECH = [
   'React 18', 'TypeScript', 'Tailwind CSS v3', 'Vite + OXC',
   'React Leaflet', 'OSRM', 'CartoDB Positron', 'MUI Icons',
-  'ResQ Model v1.0', 'OpenStreetMap', 'PostgreSQL', 'REST API',
+  'Visionix Model v1.0', 'OpenStreetMap', 'PostgreSQL', 'REST API',
 ]
 
 const Label = ({ children }: { children: string }) => (
@@ -112,9 +112,9 @@ export const AboutPage = () => (
       {/* ── Hero ── */}
       <div className="mb-20">
         <div className="flex items-center gap-2.5 mb-10">
-          <img src="/logo.png" alt="ResQ" className="w-6 h-6 object-contain" />
+          <img src="/logo.png" alt="Visionix" className="w-6 h-6 object-contain" />
           <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.1em]">
-            ResQ Platform
+            Visionix Platform
           </span>
           <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#008080] bg-[#008080]/10 border border-[#008080]/20 px-2.5 py-1 rounded-full ml-auto">
             <span className="w-1.5 h-1.5 rounded-full bg-[#008080] animate-pulse" />
@@ -125,7 +125,7 @@ export const AboutPage = () => (
           Detect incidents.<br />Dispatch faster.
         </h1>
         <p className="text-gray-500 text-lg leading-relaxed max-w-2xl">
-          ResQ connects your CCTV infrastructure to an AI detection engine and emergency dispatch
+          Visionix connects your CCTV infrastructure to an AI detection engine and emergency dispatch
           workflow — so incidents are caught automatically, responders are notified immediately,
           and nothing relies on someone watching a screen.
         </p>
@@ -143,12 +143,12 @@ export const AboutPage = () => (
         </div>
       </div>
 
-      {/* ── What ResQ Does ── */}
+      {/* ── What Visionix Does ── */}
       <div className="border-t border-gray-100 pt-12 mb-20">
-        <Label>What ResQ Does</Label>
+        <Label>What Visionix Does</Label>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           <p className="text-gray-700 text-base leading-relaxed">
-            ResQ monitors all connected CCTV cameras in real time. When the AI detects an
+            Visionix monitors all connected CCTV cameras in real time. When the AI detects an
             accident or hazard, the system immediately creates an incident, places it on the
             live map, and notifies your response team — without any manual input.
           </p>
@@ -241,8 +241,8 @@ export const AboutPage = () => (
       {/* ── Footer ── */}
       <div className="border-t border-gray-100 pt-8 flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="ResQ" className="w-5 h-5 object-contain" />
-          <span className="text-xs text-gray-400">ResQ · v1.0 · © 2024 Hagonoy LGU</span>
+          <img src="/logo.png" alt="Visionix" className="w-5 h-5 object-contain" />
+          <span className="text-xs text-gray-400">Visionix · v1.0 · © 2024 Hagonoy LGU</span>
         </div>
         <span className="flex items-center gap-1.5 text-[11px] text-[#008080] font-medium">
           <span className="w-1.5 h-1.5 rounded-full bg-[#008080] animate-pulse" />

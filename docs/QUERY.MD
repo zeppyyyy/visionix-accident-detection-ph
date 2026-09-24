@@ -1,4 +1,4 @@
-# ResQ — Database Schema & Query Reference
+# Visionix — Database Schema & Query Reference
 
 **Current dev DB:** SQLite (`backend/resq.db`)  
 **Production target:** PostgreSQL 15+  

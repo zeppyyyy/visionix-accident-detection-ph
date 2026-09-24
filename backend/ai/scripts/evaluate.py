@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Evaluate the ResQ accident CNN classifier.",
+        description="Evaluate the Visionix accident CNN classifier.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     p.add_argument(

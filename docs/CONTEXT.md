@@ -1,4 +1,4 @@
-# ResQ: Emergency Route Optimization for Improved Accident Response
+# Visionix: Emergency Route Optimization for Improved Accident Response
 ## Full System Context Document
 ### Version 1.0 — AI Model Reference
 
@@ -6,7 +6,7 @@
 
 ## 1. Project Overview
 
-**ResQ** is a real-time, AI-powered emergency response platform designed for urban traffic accident detection and dispatch coordination. The system operates entirely on automated CCTV surveillance — there is **no manual user incident reporting**. All incidents are detected autonomously by an AI pipeline that continuously monitors IP/RTSP camera feeds.
+**Visionix** is a real-time, AI-powered emergency response platform designed for urban traffic accident detection and dispatch coordination. The system operates entirely on automated CCTV surveillance — there is **no manual user incident reporting**. All incidents are detected autonomously by an AI pipeline that continuously monitors IP/RTSP camera feeds.
 
 ### Core Mission
 Reduce emergency response time by automatically detecting accidents, alerting the right personnel, capturing video evidence, and generating optimized dispatch routes — all within seconds of an incident occurring.
@@ -121,7 +121,7 @@ Reduce emergency response time by automatically detecting accidents, alerting th
 ## 4. Complete Folder Structure
 
 ```
-resq/
+visionix/
 ├── README.md
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
@@ -868,7 +868,7 @@ Camera (RTSP) → StreamReader → FrameBuffer (ring deque)
 - Fields: email/username, password, role selector (Admin / Surveillance / Responder)
 - "Forgot password" link → `ForgotPasswordPage.tsx`
 - On submit: POST /api/v1/auth/login → store JWT in auth.store.ts → redirect based on role
-- Dark theme, ResQ logo centered, red accent submit button
+- Dark theme, Visionix logo centered, red accent submit button
 
 **`ForgotPasswordPage.tsx`**
 - Email input + submit
@@ -1195,5 +1195,5 @@ pytest tests/ -v --asyncio-mode=auto
 
 ---
 
-*End of ResQ Full System Context — Version 1.0*
+*End of Visionix Full System Context — Version 1.0*
 *Generated for AI model reference. Stack: React + TypeScript + Tailwind (frontend), FastAPI + Python (backend), YOLOv8 (AI), PostgreSQL + Redis + MinIO (data).*

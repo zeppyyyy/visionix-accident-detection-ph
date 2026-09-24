@@ -51,7 +51,7 @@ def _migrate() -> None:
 
 _migrate()
 
-app = FastAPI(title="ResQ API", version="1.0.0", description="ResQ Emergency Response System API")
+app = FastAPI(title="Visionix API", version="1.0.0", description="Visionix Emergency Response System API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -82,7 +82,7 @@ async def _startup() -> None:
 
 @app.get("/api/v1/health", tags=["health"])
 def health():
-    return {"status": "ok", "service": "ResQ API"}
+    return {"status": "ok", "service": "Visionix API"}
 
 
 @app.websocket("/ws-test")

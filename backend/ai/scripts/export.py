@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Export the ResQ accident CNN to ONNX / TFLite.",
+        description="Export the Visionix accident CNN to ONNX / TFLite.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     p.add_argument(

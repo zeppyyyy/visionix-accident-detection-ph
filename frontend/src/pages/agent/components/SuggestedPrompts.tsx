@@ -31,7 +31,7 @@ export const SuggestedPrompts = ({ onSend }: SuggestedPromptsProps) => {
       {/* Greeting */}
       <div className="w-full max-w-2xl text-center mb-6">
         <h1 className="text-4xl font-bold text-gray-900 tracking-tight mb-2">
-          Hello, ResQ User
+          Hello, Visionix User
         </h1>
         <p className="text-2xl text-gray-400 italic mb-2">
           Let's make your work easier.

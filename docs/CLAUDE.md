@@ -1,10 +1,10 @@
-# CLAUDE.md — ResQ Project Context
+# CLAUDE.md — Visionix Project Context
  
-## What is ResQ?
+## What is Visionix?
  
-**ResQ: An AI-Powered CCTV-Based Accident Detection and Emergency Route Optimization System for Improved Incident Response**
+**Visionix: An AI-Powered CCTV-Based Accident Detection and Emergency Route Optimization System for Improved Incident Response**
  
-ResQ is a real-time emergency response platform that automatically detects road accidents from CCTV feeds using AI (YOLOv8), generates instant alerts, captures short video clips (5–10 seconds before and after the incident), and dispatches the nearest available responder via an optimized route. There is **no manual user reporting** — everything is fully automated through CCTV and AI detection.
+Visionix is a real-time emergency response platform that automatically detects road accidents from CCTV feeds using AI (YOLOv8), generates instant alerts, captures short video clips (5–10 seconds before and after the incident), and dispatches the nearest available responder via an optimized route. There is **no manual user reporting** — everything is fully automated through CCTV and AI detection.
  
 ---
  
@@ -48,7 +48,7 @@ ResQ is a real-time emergency response platform that automatically detects road 
 ## Project Structure
  
 ```
-resq/
+visionix/
 ├── frontend/
 │   └── src/
 │       ├── main.tsx                  # Entry — RouterProvider
@@ -387,8 +387,8 @@ CLIP_POST_SECONDS=5
  
 ## Research Title
  
-**"ResQ: An AI-Powered CCTV-Based Accident Detection and Emergency Route Optimization System for Improved Incident Response"**
+**"Visionix: An AI-Powered CCTV-Based Accident Detection and Emergency Route Optimization System for Improved Incident Response"**
  
 ---
  
-*CLAUDE.md — ResQ v1.0 | Stack: React + TypeScript + Tailwind · FastAPI · YOLOv8 · PostgreSQL · Redis · MinIO*
+*CLAUDE.md — Visionix v1.0 | Stack: React + TypeScript + Tailwind · FastAPI · YOLOv8 · PostgreSQL · Redis · MinIO*

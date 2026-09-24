@@ -239,7 +239,7 @@ export const ProfilePage = () => {
               <p className="text-sm text-gray-500 leading-relaxed max-w-2xl">
                 Surveillance operator at Hagonoy Municipal Hall. Monitoring CCTV infrastructure across
                 4 zones with 17 active cameras. Responsible for real-time incident detection and
-                emergency response coordination using the ResQ AI system.
+                emergency response coordination using the Visionix AI system.
               </p>
             </div>
           </div>
@@ -601,7 +601,7 @@ export const ProfilePage = () => {
           {activeTab === 'workspace' && (
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-2 space-y-4">
-                <Card title="Workspace" subtitle="Hagonoy Municipal Hall — ResQ Platform">
+                <Card title="Workspace" subtitle="Hagonoy Municipal Hall — Visionix Platform">
                   <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 mb-5">
                     <div className="w-12 h-12 rounded-2xl bg-[#008080] flex items-center justify-center shrink-0">
                       <span className="text-white text-lg font-bold">H</span>
@@ -633,7 +633,7 @@ export const ProfilePage = () => {
                   ))}
                 </Card>
 
-                <Card title="Connected Integrations" subtitle="Systems linked to your ResQ account">
+                <Card title="Connected Integrations" subtitle="Systems linked to your Visionix account">
                   {[
                     { name: 'CCTV Camera Network', detail: '17 cameras · 4 zones', connected: true,  icon: <VideocamOutlined style={{ fontSize: 16 }} />     },
                     { name: 'Emergency Dispatch',  detail: 'Hagonoy Police · BFP',  connected: true,  icon: <CheckCircleOutlined style={{ fontSize: 16 }} />  },
@@ -663,7 +663,7 @@ export const ProfilePage = () => {
               </div>
 
               <div className="space-y-4">
-                <Card title="Storage Usage" subtitle="ResQ media and data">
+                <Card title="Storage Usage" subtitle="Visionix media and data">
                   <div className="mb-5">
                     <div className="flex items-end gap-1 mb-2">
                       <span className="text-3xl font-bold text-gray-900">62</span>

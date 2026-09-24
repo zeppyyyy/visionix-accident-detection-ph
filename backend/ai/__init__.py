@@ -1,1 +1,1 @@
-# ResQ AI — accident-classification training and inference pipeline
+# Visionix AI — accident-classification training and inference pipeline

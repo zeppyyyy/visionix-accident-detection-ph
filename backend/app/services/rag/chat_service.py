@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.services.rag.retriever import retrieve_context
 
 _SYSTEM_PROMPT = """\
-You are ResCute AI, an intelligent assistant for the ResQ traffic accident \
+You are ResCute AI, an intelligent assistant for the Visionix traffic accident \
 detection and emergency response system.
 
 You help operators monitor CCTV camera feeds, review accident events, manage \

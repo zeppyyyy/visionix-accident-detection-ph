@@ -90,7 +90,7 @@ export const MapPage = () => {
         */}
         <div className="lg:hidden absolute top-0 left-0 right-0 z-[1000] pointer-events-auto
           bg-white/97 backdrop-blur-sm border-b border-gray-200/70 h-12 flex items-center px-4 gap-3">
-          <img src="/logo.png" alt="ResQ" className="w-6 h-6 object-contain shrink-0" />
+          <img src="/logo.png" alt="Visionix" className="w-6 h-6 object-contain shrink-0" />
           <span className="text-gray-800 text-sm font-semibold">Maps</span>
           <div className="flex-1" />
           <button

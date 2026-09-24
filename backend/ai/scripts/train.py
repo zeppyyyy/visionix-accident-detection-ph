@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Train the ResQ accident CNN classifier.",
+        description="Train the Visionix accident CNN classifier.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
 

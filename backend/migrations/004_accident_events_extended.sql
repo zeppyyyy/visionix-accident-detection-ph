@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Migration 004: Extend accident_events for broader vehicle & person support
--- Run this in pgAdmin Query Tool against your ResQ database.
+-- Run this in pgAdmin Query Tool against your Visionix database.
 -- All statements use IF NOT EXISTS / IF EXISTS so they are safe to re-run.
 -- =============================================================================
 
