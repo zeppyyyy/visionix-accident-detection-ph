@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useReportsData } from './hooks/useReportsData'
 import { ReportsHeader }     from './components/ReportsHeader'
 import { ReportsSkeleton }   from './components/ReportsSkeleton'
@@ -35,9 +35,7 @@ export const ReportsPage = () => {
   } = useReportsData()
 
   const [everLoaded, setEverLoaded] = useState(false)
-  useEffect(() => {
-    if (!loading && !error) setEverLoaded(true)
-  }, [loading, error])
+  if (!everLoaded && !loading && !error) setEverLoaded(true)
 
   const headline = buildHeadline({
     range,
@@ -72,7 +70,7 @@ export const ReportsPage = () => {
   }
 
   const showContent = everLoaded
-  const showSkeleton = !everLoaded && !error
+  const showSkeleton = !everLoaded && (loading || !error)
 
   return (
     <div className="reports-page max-w-[1600px] space-y-8 pb-6">
@@ -81,7 +79,7 @@ export const ReportsPage = () => {
         onRangeChange={setRange}
         onExportCsv={handleCsv}
         onPrint={() => window.print()}
-        exportDisabled={!showContent}
+        exportDisabled={!showContent || loading || !!error}
       />
 
       <p className="hidden text-xs text-gray-500 print:block">
@@ -94,8 +92,8 @@ export const ReportsPage = () => {
           <span>
             Couldn&rsquo;t load the report{showContent ? ' — showing the last loaded data' : ''} ({error}).
           </span>
-          <button type="button" onClick={reload}
-            className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100">
+          <button type="button" onClick={reload} disabled={loading}
+            className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50">
             Retry
           </button>
         </div>
