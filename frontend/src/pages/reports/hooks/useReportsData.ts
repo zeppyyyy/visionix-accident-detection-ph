@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   fetchReportsData, fetchPerformanceData,
   type ReportsData, type TimeRange, type PerformanceData,
@@ -7,20 +7,27 @@ import {
 export type { TimeRange }
 
 export interface ReportsKpis {
-  total:          number
-  totalDelta:     number
-  peakLabel:      string
-  peakValue:      number
-  avgResponseMin: string
-  responseGood:   boolean
-  avgUptime:      string
-  uptimeDelta:    number
-  offlineCount:   number
-  degradedCount:  number
-  resRate:        number
-  resRateDelta:   number
-  resolvedCount:  number
-  pendingCount:   number
+  total:            number
+  /** this period − previous period; null when the API returned no previous-period series */
+  totalDelta:       number | null
+  peakLabel:        string
+  peakValue:        number
+  avgUptime:        string
+  cameraCount:      number
+  offlineCount:     number
+  degradedCount:    number
+  /** percent 0-100; null when there are no incidents */
+  resRate:          number | null
+  resRateDelta:     number | null
+  resolvedCount:    number
+  unresolvedCount:  number
+  unresolvedDelta:  number | null
+
+  // ── deprecated: removed in Task 11 together with the old KpiStrip ──
+  avgResponseMin:   string
+  responseGood:     boolean
+  uptimeDelta:      number
+  pendingCount:     number
 }
 
 const EMPTY_PERF: PerformanceData = {
@@ -43,50 +50,53 @@ const EMPTY_DATA: ReportsData = {
 }
 
 function computeKpis(data: ReportsData): ReportsKpis {
-  const trend        = data.trend
-  const total        = trend.reduce((s, d) => s + d.value, 0)
-  const prevTotal    = data.prevTrend.reduce((s, d) => s + d.value, 0)
-  const totalDelta   = total - prevTotal
+  const trend      = data.trend
+  const total      = trend.reduce((s, d) => s + d.value, 0)
+  const hasPrev    = data.prevTrend.length > 0
+  const prevTotal  = data.prevTrend.reduce((s, d) => s + d.value, 0)
 
-  const avgUptime    = data.cameras.length > 0
+  const avgUptime  = data.cameras.length > 0
     ? data.cameras.reduce((s, c) => s + c.uptime, 0) / data.cameras.length
     : 0
-  const prevUptime   = 92.0
-  const uptimeDelta  = +(avgUptime - prevUptime).toFixed(1)
 
-  const allResponseMins = data.incidents.filter((i) => i.responseMin > 0).map((i) => i.responseMin)
-  const avgResponse  = allResponseMins.length > 0
-    ? allResponseMins.reduce((s, v) => s + v, 0) / allResponseMins.length
-    : 0
-  const prevResponse = 10.0
-  const responseGood = avgResponse < prevResponse
-
-  const peakIdx  = trend.length > 0
+  const peakIdx = trend.length > 0
     ? trend.reduce((m, d, i, a) => (d.value > a[m].value ? i : m), 0)
     : 0
 
-  const sev       = data.severity
-  const prevSev   = data.prevSeverity
-  const sevTotal  = sev.critical + sev.warning + sev.resolved
-  const resRate   = sevTotal > 0 ? Math.round((sev.resolved / sevTotal) * 100) : 0
+  const sev          = data.severity
+  const prevSev      = data.prevSeverity
+  const sevTotal     = sev.critical + sev.warning + sev.resolved
   const prevSevTotal = prevSev.critical + prevSev.warning + prevSev.resolved
-  const prevResRate  = prevSevTotal > 0 ? Math.round((prevSev.resolved / prevSevTotal) * 100) : 0
+  const resRate      = sevTotal > 0 ? Math.round((sev.resolved / sevTotal) * 100) : null
+  const prevResRate  = prevSevTotal > 0 ? Math.round((prevSev.resolved / prevSevTotal) * 100) : null
+  const unresolved     = sev.critical + sev.warning
+  const prevUnresolved = prevSev.critical + prevSev.warning
+
+  // deprecated values — same (fake-baseline) logic as before, deleted in Task 11
+  const responseMins = data.incidents.filter((i) => i.responseMin > 0).map((i) => i.responseMin)
+  const avgResponse  = responseMins.length > 0
+    ? responseMins.reduce((s, v) => s + v, 0) / responseMins.length
+    : 0
 
   return {
     total,
-    totalDelta,
-    peakLabel:      trend[peakIdx]?.label ?? '—',
-    peakValue:      trend[peakIdx]?.value ?? 0,
-    avgResponseMin: avgResponse.toFixed(1),
-    responseGood,
-    avgUptime:      avgUptime.toFixed(1),
-    uptimeDelta,
-    offlineCount:   data.cameras.filter((c) => c.status === 'offline').length,
-    degradedCount:  data.cameras.filter((c) => c.status === 'degraded').length,
+    totalDelta:      hasPrev ? total - prevTotal : null,
+    peakLabel:       trend[peakIdx]?.label ?? '—',
+    peakValue:       trend[peakIdx]?.value ?? 0,
+    avgUptime:       avgUptime.toFixed(1),
+    cameraCount:     data.cameras.length,
+    offlineCount:    data.cameras.filter((c) => c.status === 'offline').length,
+    degradedCount:   data.cameras.filter((c) => c.status === 'degraded').length,
     resRate,
-    resRateDelta:   resRate - prevResRate,
-    resolvedCount:  sev.resolved,
-    pendingCount:   sev.critical + sev.warning,
+    resRateDelta:    resRate !== null && prevResRate !== null ? resRate - prevResRate : null,
+    resolvedCount:   sev.resolved,
+    unresolvedCount: unresolved,
+    unresolvedDelta: prevSevTotal > 0 ? unresolved - prevUnresolved : null,
+
+    avgResponseMin:  avgResponse.toFixed(1),
+    responseGood:    avgResponse < 10.0,
+    uptimeDelta:     +(avgUptime - 92.0).toFixed(1),
+    pendingCount:    unresolved,
   }
 }
 
@@ -96,6 +106,7 @@ export const useReportsData = () => {
   const [perf,    setPerf]    = useState<PerformanceData>(EMPTY_PERF)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState<string | null>(null)
+  const [nonce,   setNonce]   = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -110,13 +121,16 @@ export const useReportsData = () => {
       .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load') })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range])
+  }, [range, nonce])
+
+  const reload = useCallback(() => setNonce((n) => n + 1), [])
 
   return {
     range,
     setRange,
     loading,
     error,
+    reload,
     kpis:         computeKpis(data),
     trend:        data.trend,
     prevTrend:    data.prevTrend,

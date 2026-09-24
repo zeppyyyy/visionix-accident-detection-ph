@@ -25,6 +25,10 @@ interface KpiStripProps {
 export const KpiStrip = ({ kpis, range, trend }: KpiStripProps) => {
   const vs = RANGE_LABEL[range]
 
+  const totalDelta   = kpis.totalDelta ?? 0
+  const resRateDelta = kpis.resRateDelta ?? 0
+  const resRate      = kpis.resRate ?? 0
+
   // Mini bar chart data — last 14 points max
   const miniData = trend.slice(-Math.min(trend.length, 14))
   const N        = miniData.length
@@ -43,7 +47,7 @@ export const KpiStrip = ({ kpis, range, trend }: KpiStripProps) => {
       <KpiCard
         label="Total Incidents"
         value={kpis.total}
-        delta={{ text: `${kpis.totalDelta > 0 ? '+' : ''}${kpis.totalDelta} ${vs}`, good: kpis.totalDelta <= 0 }}
+        delta={{ text: `${totalDelta > 0 ? '+' : ''}${totalDelta} ${vs}`, good: totalDelta <= 0 }}
         sub={`Peak: ${kpis.peakValue} incidents · ${kpis.peakLabel}`}
         visual={
           <svg viewBox={`0 0 140 ${VH}`} width="100%" aria-label="Incident history">
@@ -99,10 +103,10 @@ export const KpiStrip = ({ kpis, range, trend }: KpiStripProps) => {
       {/* Resolution Rate */}
       <KpiCard
         label="Resolution Rate"
-        value={`${kpis.resRate}%`}
-        delta={{ text: `${kpis.resRateDelta >= 0 ? '+' : ''}${kpis.resRateDelta}% ${vs}`, good: kpis.resRateDelta >= 0 }}
+        value={`${resRate}%`}
+        delta={{ text: `${resRateDelta >= 0 ? '+' : ''}${resRateDelta}% ${vs}`, good: resRateDelta >= 0 }}
         sub={`${kpis.resolvedCount} resolved · ${kpis.pendingCount} pending`}
-        visual={<SvgBar pct={kpis.resRate} color="#008080" />}
+        visual={<SvgBar pct={resRate} color="#008080" />}
         className="card-enter anim-delay-3"
       />
 
