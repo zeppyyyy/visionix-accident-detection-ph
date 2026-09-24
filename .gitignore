@@ -36,3 +36,14 @@ datasets/combined/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local-only project notes / Visionix scaffolding — never push to GitHub
+/CLAUDE_FIRST_PROMPT.txt
+/CLAUDE_VISIONIX_INTEGRATION.md
+/EXISTING_PROJECT_INTEGRATION_MATRIX.md
+/FILES_TO_ADD.md
+/START_HERE.md
+/VS_CODE_INTEGRATION.md
+/QUERY.MD
+/CURRENT_UI_PATTERN_AUDIT.md
+/SPRINT_BACKLOG.md
