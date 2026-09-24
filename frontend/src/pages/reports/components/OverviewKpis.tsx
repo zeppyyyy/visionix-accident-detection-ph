@@ -8,12 +8,12 @@ import { smoothPath, scalePoints } from '../lib/chartMath'
 
 const Sparkline = ({ values }: { values: number[] }) => {
   if (values.length < 2) return null
-  const VW = 160
+  const VW = 240
   const VH = 32
   const pts  = scalePoints(values, { x: 4, y: 5, w: VW - 8, h: VH - 10 }, Math.max(...values, 1))
   const last = pts[pts.length - 1]
   return (
-    <svg viewBox={`0 0 ${VW} ${VH}`} className="h-auto w-full" role="img" aria-label="Daily incident counts">
+    <svg viewBox={`0 0 ${VW} ${VH}`} className="h-10 w-full" preserveAspectRatio="xMinYMax meet" role="img" aria-label="Daily incident counts">
       <path d={smoothPath(pts)} fill="none" stroke={PALETTE.accent} strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={last.x} cy={last.y} r="3.5" fill={PALETTE.accent} />
@@ -28,8 +28,10 @@ const ProgressRing = ({ pct, label }: { pct: number; label: string }) => {
   return (
     <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" role="img" aria-label={label}>
       <circle cx="24" cy="24" r={R} fill="none" stroke={PALETTE.axis} strokeWidth="5" />
-      <circle cx="24" cy="24" r={R} fill="none" stroke={PALETTE.accent} strokeWidth="5" strokeLinecap="round"
-        strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 24 24)" />
+      {p > 0 && (
+        <circle cx="24" cy="24" r={R} fill="none" stroke={PALETTE.accent} strokeWidth="5" strokeLinecap="round"
+          strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 24 24)" />
+      )}
     </svg>
   )
 }
