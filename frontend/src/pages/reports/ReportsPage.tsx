@@ -1,66 +1,178 @@
-import { useReportsData }         from './hooks/useReportsData'
-import { ReportsHeader }          from './components/ReportsHeader'
-import { KpiStrip }               from './components/KpiStrip'
-import { DetectionMetricsPanel }  from './components/DetectionMetricsPanel'
-import { TrendChart }             from './components/TrendChart'
-import { SeverityDonut }          from './components/SeverityDonut'
-import { ResponseDistChart }      from './components/ResponseDistChart'
-import { ZoneBarChart }           from './components/ZoneBarChart'
-import { CameraTable }            from './components/CameraTable'
-import { IncidentLog }            from './components/IncidentLog'
-import { SectionHeader }          from '../../components/ui/SectionHeader'
+import { useEffect, useState } from 'react'
+import { useReportsData } from './hooks/useReportsData'
+import { ReportsHeader }     from './components/ReportsHeader'
+import { ReportsSkeleton }   from './components/ReportsSkeleton'
+import { ReportSection }     from './components/ReportSection'
+import { HeadlineSummary }   from './components/HeadlineSummary'
+import { OverviewKpis }      from './components/OverviewKpis'
+import { IncidentTrendChart } from './components/IncidentTrendChart'
+import { SeverityBar }       from './components/SeverityBar'
+import { AiMetricCard }      from './components/AiMetricCard'
+import { PrecisionChart }    from './components/PrecisionChart'
+import { ReviewTimeChart }   from './components/ReviewTimeChart'
+import { ZoneBars }          from './components/ZoneBars'
+import { ResponseTimes }     from './components/ResponseTimes'
+import { CameraHealth }      from './components/CameraHealth'
+import { IncidentList }      from './components/IncidentList'
+import { buildHeadline }     from './lib/headline'
+import { buildReportCsv, csvFilename } from './lib/exportCsv'
+import { downloadCsv }       from './lib/download'
+import { diff, formatMinutes, plural } from './lib/format'
+
+const RANGE_LABEL = { '7D': 'Last 7 days', '30D': 'Last 30 days', '90D': 'Last 90 days' } as const
+
+const pct     = (v: number | null) => (v == null ? 'n/a' : `${v.toFixed(1)}%`)
+const pctText = (v: number | null) => (v == null ? null : `${v.toFixed(1)}%`)
 
 export const ReportsPage = () => {
   const {
-    range, setRange,
+    range, setRange, loading, error, reload,
     kpis, trend, prevTrend,
     severity, prevSeverity,
     responseDist,
     zones, cameras, incidents,
-    performance,
+    performance: perf,
   } = useReportsData()
 
+  const [everLoaded, setEverLoaded] = useState(false)
+  useEffect(() => {
+    if (!loading && !error) setEverLoaded(true)
+  }, [loading, error])
+
+  const headline = buildHeadline({
+    range,
+    total:         kpis.total,
+    totalDelta:    kpis.totalDelta,
+    resRate:       kpis.resRate,
+    needAttention: kpis.offlineCount + kpis.degradedCount,
+    cameraCount:   kpis.cameraCount,
+  })
+
+  const reviewed = perf.truePositives + perf.falsePositives
+
+  const handleCsv = () => {
+    const now = new Date()
+    const csv = buildReportCsv({
+      range:       RANGE_LABEL[range],
+      generatedAt: now,
+      summary: [
+        { label: 'Total incidents',      value: String(kpis.total) },
+        { label: 'Resolution rate',      value: kpis.resRate !== null ? `${kpis.resRate}%` : 'n/a' },
+        { label: 'Unresolved incidents', value: String(kpis.unresolvedCount) },
+        { label: 'Camera uptime',        value: kpis.cameraCount > 0 ? `${kpis.avgUptime}%` : 'n/a' },
+        { label: 'Precision',            value: pct(perf.precision) },
+        { label: 'F1 score (estimate)',  value: pct(perf.f1Score) },
+        { label: 'Recall (estimate)',    value: pct(perf.recallEst) },
+        { label: 'False alarm rate',     value: pct(perf.falseAlarmRate) },
+        { label: 'Avg review time',      value: formatMinutes(perf.avgResponseMin) ?? 'n/a' },
+      ],
+      incidents,
+    })
+    downloadCsv(csvFilename(range, now), csv)
+  }
+
+  const showContent = everLoaded
+  const showSkeleton = !everLoaded && !error
+
   return (
-    <div className="fixed top-[6rem] left-[5rem] right-[1rem] bottom-[1rem] flex flex-col gap-3 overflow-hidden card-enter anim-delay-0">
-      <ReportsHeader range={range} onRangeChange={setRange} />
+    <div className="reports-page max-w-[1600px] space-y-8 pb-6">
+      <ReportsHeader
+        range={range}
+        onRangeChange={setRange}
+        onExportCsv={handleCsv}
+        onPrint={() => window.print()}
+        exportDisabled={!showContent}
+      />
 
-      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin-minimal space-y-3 pb-2 pr-0.5">
+      <p className="hidden text-xs text-gray-500 print:block">
+        {RANGE_LABEL[range]} · generated {new Date().toLocaleString()}
+      </p>
 
-        {/* Overview */}
-        <SectionHeader title="Overview" className="px-1" />
-        <KpiStrip kpis={kpis} range={range} trend={trend} />
-        <DetectionMetricsPanel data={performance} />
-
-        {/* Trends */}
-        <SectionHeader title="Trends" className="px-1 pt-2" />
-        <div className="grid grid-cols-12 gap-3">
-          <div className="col-span-8">
-            <TrendChart data={trend} prevData={prevTrend} />
-          </div>
-          <div className="col-span-4">
-            <SeverityDonut data={severity} prevData={prevSeverity} />
-          </div>
+      {error && (
+        <div role="alert"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700 print:hidden">
+          <span>
+            Couldn&rsquo;t load the report{showContent ? ' — showing the last loaded data' : ''} ({error}).
+          </span>
+          <button type="button" onClick={reload}
+            className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100">
+            Retry
+          </button>
         </div>
+      )}
 
-        {/* Diagnostics */}
-        <SectionHeader title="Diagnostics" className="px-1 pt-2" />
-        <div className="grid grid-cols-12 gap-3">
-          <div className="col-span-3">
-            <ZoneBarChart data={zones} />
-          </div>
-          <div className="col-span-3">
-            <ResponseDistChart data={responseDist} />
-          </div>
-          <div className="col-span-6">
-            <CameraTable cameras={cameras} />
-          </div>
+      {showSkeleton && <ReportsSkeleton />}
+
+      {showContent && (
+        <div className={`space-y-8 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+          <HeadlineSummary text={headline} />
+
+          <ReportSection title="Overview" subtitle="How the period went, at a glance">
+            <OverviewKpis kpis={kpis} trend={trend} />
+          </ReportSection>
+
+          <ReportSection title="Incident trends" subtitle="How incident volume and severity changed">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <IncidentTrendChart data={trend} prevData={prevTrend} className="lg:col-span-8 anim-delay-1" />
+              <SeverityBar data={severity} prevData={prevSeverity} className="lg:col-span-4 anim-delay-2" />
+            </div>
+          </ReportSection>
+
+          <ReportSection
+            title="AI accuracy"
+            subtitle={`Computed from ${plural(reviewed, 'human-reviewed event')} · ${perf.truePositives} confirmed · ${perf.falsePositives} false alarms · ${perf.pending} pending`}
+          >
+            <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+              <AiMetricCard
+                label="Precision" valueText={pctText(perf.precision)}
+                delta={diff(perf.precision, perf.prevPrecision)}
+                info="Of the detections a person reviewed, the share confirmed as real accidents: TP ÷ (TP + FP). The main detection-quality number."
+                className="anim-delay-0"
+              />
+              <AiMetricCard
+                label="F1 score" estimate valueText={pctText(perf.f1Score)}
+                delta={diff(perf.f1Score, perf.prevF1Score)}
+                info="Balances precision and recall: 2·P·R ÷ (P + R). An estimate, because recall here uses a proxy."
+                className="anim-delay-1"
+              />
+              <AiMetricCard
+                label="Recall" estimate valueText={pctText(perf.recallEst)}
+                delta={diff(perf.recallEst, perf.prevRecallEst)}
+                info="Confirmed events as a share of all detections: TP ÷ (TP + FP + pending). An upper-bound proxy — true recall needs to know about accidents the system missed."
+                className="anim-delay-2"
+              />
+              <AiMetricCard
+                label="False alarm rate" lowerIsBetter
+                valueText={pctText(perf.falseAlarmRate)}
+                delta={diff(perf.falseAlarmRate, perf.prevFalseAlarmRate)}
+                info="Share of reviewed detections that were false alarms: FP ÷ (TP + FP), which equals 1 − precision. Lower is better."
+                className="anim-delay-3"
+              />
+              <AiMetricCard
+                label="Avg review time" valueText={formatMinutes(perf.avgResponseMin)} delta={null}
+                info="Average time from an AI detection to a person's review decision."
+                className="anim-delay-4"
+              />
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <PrecisionChart data={perf.precisionTrend} className="anim-delay-1" />
+              <ReviewTimeChart data={perf.responseTimeTrend} className="anim-delay-2" />
+            </div>
+          </ReportSection>
+
+          <ReportSection title="Locations & cameras" subtitle="Where incidents happen and how cameras are doing">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <ZoneBars data={zones} className="anim-delay-1" />
+              <ResponseTimes data={responseDist} className="anim-delay-2" />
+              <CameraHealth cameras={cameras} className="anim-delay-3" />
+            </div>
+          </ReportSection>
+
+          <ReportSection title="Incident log" subtitle="Every incident in this period">
+            <IncidentList incidents={incidents} className="anim-delay-1" />
+          </ReportSection>
         </div>
-
-        {/* Incident Log */}
-        <SectionHeader title="Incident Log" className="px-1 pt-2" />
-        <IncidentLog incidents={incidents} />
-
-      </div>
+      )}
     </div>
   )
 }

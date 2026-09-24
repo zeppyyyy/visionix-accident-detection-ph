@@ -22,12 +22,6 @@ export interface ReportsKpis {
   resolvedCount:    number
   unresolvedCount:  number
   unresolvedDelta:  number | null
-
-  // ── deprecated: removed in Task 11 together with the old KpiStrip ──
-  avgResponseMin:   string
-  responseGood:     boolean
-  uptimeDelta:      number
-  pendingCount:     number
 }
 
 const EMPTY_PERF: PerformanceData = {
@@ -72,12 +66,6 @@ function computeKpis(data: ReportsData): ReportsKpis {
   const unresolved     = sev.critical + sev.warning
   const prevUnresolved = prevSev.critical + prevSev.warning
 
-  // deprecated values — same (fake-baseline) logic as before, deleted in Task 11
-  const responseMins = data.incidents.filter((i) => i.responseMin > 0).map((i) => i.responseMin)
-  const avgResponse  = responseMins.length > 0
-    ? responseMins.reduce((s, v) => s + v, 0) / responseMins.length
-    : 0
-
   return {
     total,
     totalDelta:      hasPrev ? total - prevTotal : null,
@@ -92,11 +80,6 @@ function computeKpis(data: ReportsData): ReportsKpis {
     resolvedCount:   sev.resolved,
     unresolvedCount: unresolved,
     unresolvedDelta: prevSevTotal > 0 ? unresolved - prevUnresolved : null,
-
-    avgResponseMin:  avgResponse.toFixed(1),
-    responseGood:    avgResponse < 10.0,
-    uptimeDelta:     +(avgUptime - 92.0).toFixed(1),
-    pendingCount:    unresolved,
   }
 }
 

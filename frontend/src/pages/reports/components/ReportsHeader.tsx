@@ -1,38 +1,32 @@
-import { FileDownloadOutlined } from '@mui/icons-material'
+// frontend/src/pages/reports/components/ReportsHeader.tsx
 import type { TimeRange } from '../data'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
-
-interface ReportsHeaderProps {
-  range:          TimeRange
-  onRangeChange:  (r: TimeRange) => void
-}
+import { ExportMenu } from './ExportMenu'
 
 const RANGES: TimeRange[] = ['7D', '30D', '90D']
 
-export const ReportsHeader = ({ range, onRangeChange }: ReportsHeaderProps) => (
-  <div className="flex items-center justify-between shrink-0">
-    <div>
-      <h1 className="text-gray-900 text-2xl font-bold leading-tight">Reports &amp; Analytics</h1>
-      <p className="text-gray-400 text-xs mt-0.5">
-        Incident history · Camera performance · Detection accuracy
-      </p>
-    </div>
+interface Props {
+  range:          TimeRange
+  onRangeChange:  (r: TimeRange) => void
+  onExportCsv:    () => void
+  onPrint:        () => void
+  exportDisabled: boolean
+}
 
-    <div className="flex items-center gap-2.5">
+export const ReportsHeader = ({ range, onRangeChange, onExportCsv, onPrint, exportDisabled }: Props) => (
+  <div className="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 className="text-2xl font-bold leading-tight text-gray-900">Reports &amp; Analytics</h1>
+      <p className="mt-1 text-sm text-gray-500">Incidents, camera health and AI detection accuracy</p>
+    </div>
+    <div className="flex items-center gap-3 print:hidden">
       <SegmentedControl
         options={RANGES.map((r) => ({ value: r, label: r }))}
         value={range}
         onChange={onRangeChange}
         ariaLabel="Time range"
       />
-
-      <button
-        type="button"
-        className="flex items-center gap-1.5 px-4 py-2 bg-[#008080] hover:bg-[#006666] text-white text-xs font-semibold rounded-xl transition-colors shadow-sm"
-      >
-        <FileDownloadOutlined style={{ fontSize: 15 }} />
-        Export
-      </button>
+      <ExportMenu onCsv={onExportCsv} onPrint={onPrint} disabled={exportDisabled} />
     </div>
   </div>
 )
