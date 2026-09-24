@@ -346,15 +346,17 @@ body {
 
 /* ── Print (Reports "Print / save as PDF") ───────────────────────────── */
 @media print {
-  /* hide app chrome: sidebar, mobile bottom nav, top bar */
-  aside, nav, header { display: none !important; }
+  /* hide app chrome: sidebar, mobile bottom nav, top bar — Reports print only */
+  body:has(.reports-page) aside,
+  body:has(.reports-page) nav,
+  body:has(.reports-page) header { display: none !important; }
   /* let the page flow across pages instead of scrolling inside <main> */
-  main { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
-  main > div { padding-top: 0 !important; }
-  body { background: #fff !important; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body:has(.reports-page) main { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body:has(.reports-page) main > div { padding-top: 0 !important; }
+  body:has(.reports-page) { background: #fff !important; }
+  body:has(.reports-page) * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .card-enter { animation: none !important; }
-  .trend-line, .trend-area { animation: none !important; }
+  .trend-line, .trend-area, .slide-bar { animation: none !important; }
   .print-avoid-break { break-inside: avoid; }
   /* list cards cap their height on screen; print the whole list */
   .print-expand { max-height: none !important; overflow: visible !important; }
