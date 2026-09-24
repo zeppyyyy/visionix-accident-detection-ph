@@ -48,8 +48,8 @@ export const InfoTip = ({ label, children }: InfoTipProps) => {
         <div
           id={id}
           role="tooltip"
-          className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl bg-gray-900 p-3 text-xs
-            leading-relaxed text-white shadow-lg"
+          className="fixed inset-x-4 z-30 mt-2 w-auto rounded-xl bg-gray-900 p-3 text-xs
+            leading-relaxed text-white shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-64"
         >
           {children}
         </div>
