@@ -31,7 +31,7 @@ export const ExportMenu = ({ onCsv, onPrint, disabled = false }: Props) => {
   const choose = (fn: () => void) => () => { setOpen(false); fn() }
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative print:hidden">
       <button
         type="button"
         disabled={disabled}
