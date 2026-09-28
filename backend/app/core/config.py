@@ -12,6 +12,14 @@ class Settings:
     STREAM_CONNECT_TIMEOUT: float = float(os.getenv("STREAM_CONNECT_TIMEOUT", "5.0"))
     DEV_MODE: bool = os.getenv("DEV_MODE", "false").lower() == "true"
 
+    # ── Add Device / streaming (docs/superpowers/specs/2026-09-24-add-device-universal-rtsp-hd-design.md) ──
+    STREAM_MAX_WIDTH: int      = int(os.getenv("STREAM_MAX_WIDTH", "1920"))      # HD cap for preview/clips/snapshots
+    TILE_PREVIEW_WIDTH: int    = int(os.getenv("TILE_PREVIEW_WIDTH", "960"))     # dashboard tile preview width
+    AI_MAX_FPS: float          = float(os.getenv("AI_MAX_FPS", "5"))             # per-camera AI inference rate cap
+    PROBE_TIMEOUT: float       = float(os.getenv("PROBE_TIMEOUT", "30"))         # overall probe budget (seconds)
+    PROBE_MAX_CONCURRENT: int  = int(os.getenv("PROBE_MAX_CONCURRENT", "3"))
+    CAMERA_SECRET_KEY: "str | None" = os.getenv("CAMERA_SECRET_KEY")            # Fernet key (required in production)
+
     # Accident classification thresholds (0.0 – 1.0).
     # ≥ CONFIRMED  →  "confirmed"  →  Live Alerts  +  real-time notification
     # ≥ MIN        →  "pending"    →  Pending Review (human verification)
