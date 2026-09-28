@@ -1,13 +1,33 @@
-import type { ApiCamera, ApiZone, AddCameraPayload, AddCameraResponse } from '../types/device'
+import type {
+  ApiCamera, ApiZone, AddCameraPayload, AddCameraResponse, ProbeRequestPayload, ProbeResult,
+} from '../types/device'
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+/** Width of dashboard/grid tile previews (the detail view asks for full HD by omitting the width). */
+export const TILE_PREVIEW_WIDTH = 960
+
 /**
- * Browser-preview MJPEG URL — shares the detection pipeline's single camera
- * connection (backend `/proxy` route) rather than opening a second one.
+ * Browser-preview MJPEG URL — shares the detection pipeline's single camera connection.
+ * Omit `width` for the full-resolution (HD) preview; pass TILE_PREVIEW_WIDTH for grid tiles.
  */
-export const getCameraStreamUrl = (cameraId: string) =>
-  `${BASE}/api/v1/devices/cameras/${cameraId}/proxy`
+export const getCameraStreamUrl = (cameraId: string, width?: number) =>
+  `${BASE}/api/v1/devices/cameras/${cameraId}/proxy${width ? `?w=${width}` : ''}`
+
+const errorMessage = (body: unknown, status: number): string => {
+  const detail = (body as { detail?: unknown } | null)?.detail
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as { msg?: string }
+    return (first.msg ?? '').replace(/^Value error, /, '') || `HTTP ${status}`
+  }
+  if (detail && typeof detail === 'object') {
+    const d = detail as { message?: string; hint?: string }
+    const text = [d.message, d.hint].filter(Boolean).join(' ')
+    if (text) return text
+  }
+  return `HTTP ${status}`
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -15,8 +35,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new Error((body as { detail?: string }).detail ?? `HTTP ${res.status}`)
+    const body = await res.json().catch(() => null)
+    throw new Error(errorMessage(body, res.status))
   }
   return res.json() as Promise<T>
 }
@@ -27,6 +47,12 @@ export const fetchZones = () =>
 export const fetchCameras = () =>
   request<ApiCamera[]>('/api/v1/devices/cameras')
 
+export const probeCamera = (payload: ProbeRequestPayload) =>
+  request<ProbeResult>('/api/v1/devices/cameras/probe', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
 export const addCamera = (payload: AddCameraPayload) =>
   request<AddCameraResponse>('/api/v1/devices/cameras', {
     method: 'POST',
@@ -34,12 +60,12 @@ export const addCamera = (payload: AddCameraPayload) =>
   })
 
 export const deleteCamera = async (cameraId: string): Promise<void> => {
-  const res = await fetch(
-    `${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/v1/devices/cameras/${cameraId}`,
-    { method: 'DELETE', headers: { 'Content-Type': 'application/json' } },
-  )
+  const res = await fetch(`${BASE}/api/v1/devices/cameras/${cameraId}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new Error((body as { detail?: string }).detail ?? `HTTP ${res.status}`)
+    const body = await res.json().catch(() => null)
+    throw new Error(errorMessage(body, res.status))
   }
 }

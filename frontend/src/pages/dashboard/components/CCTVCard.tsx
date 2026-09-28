@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { FiberManualRecord, OpenInFull, ReportProblemOutlined } from '@mui/icons-material'
 import { useDevices } from '../../../contexts/DeviceContext'
 import { CameraFeed } from '../../../components/CameraFeed'
-import { getCameraStreamUrl } from '../../../api/devices'
+import { getCameraStreamUrl, TILE_PREVIEW_WIDTH } from '../../../api/devices'
 import type { ApiCamera } from '../../../types/device'
 
 const streamUrl = (cam: ApiCamera) =>
-  cam.protocol === 'http' ? cam.stream_url : getCameraStreamUrl(cam.id)
+  cam.protocol === 'http' && !cam.has_credentials ? cam.stream_url : getCameraStreamUrl(cam.id, TILE_PREVIEW_WIDTH)
 
 interface CCTVCardProps {
   className?: string

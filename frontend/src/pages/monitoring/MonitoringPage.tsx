@@ -6,7 +6,7 @@ import { useMonitoringLayout, type Layout } from './hooks/useMonitoringLayout'
 import { useLiveClock }                     from './hooks/useLiveClock'
 import { useMonitoringAlerts }              from './hooks/useMonitoringAlerts'
 import { useDevices }                       from '../../contexts/DeviceContext'
-import { getCameraStreamUrl }              from '../../api/devices'
+import { getCameraStreamUrl, TILE_PREVIEW_WIDTH } from '../../api/devices'
 import { MonitoringSidebar }  from './components/MonitoringSidebar'
 import { CameraGrid }         from './components/CameraGrid'
 import { CameraDetailView }   from './components/CameraDetailView'
@@ -29,7 +29,7 @@ export const MonitoringPage = () => {
   const [removed,      setRemoved]      = useState<Set<string>>(new Set())
   const [sidebarOpen,  setSidebarOpen]  = useState(false)
 
-  const streamUrlMap = Object.fromEntries(apiCameras.map((c) => [c.id, getCameraStreamUrl(c.id)]))
+  const streamUrlMap = Object.fromEntries(apiCameras.map((c) => [c.id, getCameraStreamUrl(c.id, TILE_PREVIEW_WIDTH)]))
   const labelMap     = Object.fromEntries(apiCameras.map((c) => [c.id, c.display_name || c.zone_name]))
 
   const filteredCams = selectedZone
