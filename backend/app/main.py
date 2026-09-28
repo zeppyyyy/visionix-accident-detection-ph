@@ -11,11 +11,13 @@ os.environ.setdefault(
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.api.v1 import router as api_v1_router
+from app.core.error_handlers import validation_exception_handler
 from app.db.session import engine, Base, SessionLocal
 from app.models.device import Camera
 from app.models import chat as _chat_models  # noqa: F401 — registers tables with Base
@@ -60,6 +62,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Global — a leaked password from ANY endpoint's validation error is the same
+# violation. FastAPI's default RequestValidationError handler echoes the
+# entire offending request body (e.g. a camera password) back in
+# detail[].input; this strips that (see app/core/error_handlers.py).
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
 app.include_router(api_v1_router)
 
