@@ -5,7 +5,7 @@ import threading
 import time
 import urllib.request
 from typing import Callable, Optional
-from urllib.parse import urlparse, quote
+from urllib.parse import urlparse
 
 import cv2
 import numpy as np
@@ -13,26 +13,6 @@ import numpy as np
 from app.core.config import settings
 
 from .frame_utils import cap_width
-
-
-def _sanitize_rtsp_url(url: str) -> str:
-    """Percent-encode special chars (e.g. '@') in the password portion of an RTSP URL.
-
-    An unencoded '@' in the password makes URL parsers treat the wrong token
-    as the host. FFmpeg/libav also mis-parses such URLs, causing VideoCapture
-    to silently fail.  We encode only the password, leaving the rest intact.
-    """
-    try:
-        p = urlparse(url)
-        if p.scheme.lower() != "rtsp" or not p.password:
-            return url
-        safe_password = quote(p.password, safe="")
-        netloc = f"{p.username}:{safe_password}@{p.hostname}"
-        if p.port:
-            netloc += f":{p.port}"
-        return p._replace(netloc=netloc).geturl()
-    except Exception:  # noqa: BLE001
-        return url
 
 
 def _derive_capture_url(stream_url: str) -> str | None:
@@ -108,7 +88,15 @@ class StreamHandler:
     def _loop(self) -> None:
         interval = 1.0 / max(self.fps_limit, 0.1)
         is_rtsp   = self.stream_url.lower().startswith("rtsp")
-        stream_url = _sanitize_rtsp_url(self.stream_url) if is_rtsp else self.stream_url
+        # self.stream_url already comes from camera_stream_url(), which is the single
+        # source of truth for a correctly percent-encoded, authenticated stream URL
+        # (see app/services/camera_credentials.py). Do NOT re-encode it here — running
+        # an already-encoded URL through a second percent-encoding pass double-encodes
+        # the password (e.g. "p@ss!1" -> "p%40ss%211" -> "p%2540ss%2521"), which no
+        # camera accepts, and the stream then silently retries forever with a bad
+        # password. If a future caller ever needs to pass a raw, unencoded URL here,
+        # it must encode it itself before constructing StreamHandler.
+        stream_url = self.stream_url
         rtsp_retry_delay = 20.0  # longer back-off for RTSP to avoid flooding the camera
         while self._running:
             # --- attempt 1: OpenCV VideoCapture (RTSP / proper MJPEG) ---
