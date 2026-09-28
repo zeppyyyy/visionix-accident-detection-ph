@@ -1,14 +1,18 @@
-"""Thread-based stream reader — MJPEG first, /capture snapshot fallback."""
+"""Thread-based stream reader — HD frames, MJPEG first, /capture snapshot fallback."""
 from __future__ import annotations
 
 import threading
 import time
 import urllib.request
-from typing import Callable
+from typing import Callable, Optional
 from urllib.parse import urlparse, quote
 
 import cv2
 import numpy as np
+
+from app.core.config import settings
+
+from .frame_utils import cap_width
 
 
 def _sanitize_rtsp_url(url: str) -> str:
@@ -61,14 +65,17 @@ class StreamHandler:
         on_frame: Callable[[np.ndarray], None],
         fps_limit: float = 3.0,
         reconnect_delay: float = 3.0,
+        on_status: Optional[Callable[[bool], None]] = None,
     ) -> None:
         self.camera_id       = camera_id
         self.stream_url      = stream_url
         self.on_frame        = on_frame
         self.fps_limit       = fps_limit
         self.reconnect_delay = reconnect_delay
+        self.on_status       = on_status
         self._running        = False
         self._thread: threading.Thread | None = None
+        self._last_online: Optional[bool] = None
 
     def start(self) -> None:
         if self._running:
@@ -86,6 +93,15 @@ class StreamHandler:
 
     def is_running(self) -> bool:
         return self._running
+
+    def _report(self, online: bool) -> None:
+        if self.on_status is None or self._last_online is online:
+            return
+        self._last_online = online
+        try:
+            self.on_status(online)
+        except Exception:  # noqa: BLE001
+            pass
 
     # ── internal ──────────────────────────────────────────────────────────────
 
@@ -105,6 +121,7 @@ class StreamHandler:
             cap.open(stream_url, cv2.CAP_FFMPEG)
             if cap.isOpened():
                 rtsp_retry_delay = 20.0  # reset on success
+                self._report(True)
                 self._drain_cap(cap, interval)
                 cap.release()
                 if self._running:
@@ -114,6 +131,7 @@ class StreamHandler:
 
             if is_rtsp:
                 # RTSP failed — wait long enough for the camera to release its session slot
+                self._report(False)
                 print(f"[stream/{self.camera_id}] RTSP open failed, retrying in {rtsp_retry_delay:.0f}s")
                 time.sleep(rtsp_retry_delay)
                 rtsp_retry_delay = min(rtsp_retry_delay * 1.5, 120.0)  # cap at 2 min
@@ -151,11 +169,7 @@ class StreamHandler:
             if not ret:
                 break
             last_sent = now
-            h, w = frame.shape[:2]
-            if w > 640:
-                scale = 640 / w
-                frame = cv2.resize(frame, (640, int(h * scale)), interpolation=cv2.INTER_AREA)
-            self._emit(frame)
+            self._emit(cap_width(frame, settings.STREAM_MAX_WIDTH))   # HD frame; the AI copy is made downstream
 
     def _drain_snapshot(self, capture_url: str, interval: float) -> None:
         """Poll /capture JPEG endpoint until failures or stopped."""
@@ -173,7 +187,7 @@ class StreamHandler:
                 frame = cv2.imdecode(buf, cv2.IMREAD_COLOR)
                 if frame is not None:
                     consecutive_failures = 0
-                    self._emit(frame)
+                    self._emit(cap_width(frame, settings.STREAM_MAX_WIDTH))
                 else:
                     consecutive_failures += 1
             except Exception:  # noqa: BLE001

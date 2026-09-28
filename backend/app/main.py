@@ -19,6 +19,7 @@ from app.api.v1 import router as api_v1_router
 from app.db.session import engine, Base, SessionLocal
 from app.models.device import Camera
 from app.models import chat as _chat_models  # noqa: F401 — registers tables with Base
+from app.services.camera_credentials import camera_stream_url
 from app.services.detection.detection_manager import detection_manager
 from app.services.learning.online_learner import online_learner
 
@@ -101,7 +102,7 @@ async def detection_ws(websocket: WebSocket, camera_id: str) -> None:
         if cam is None:
             await websocket.close(code=4004)
             return
-        stream_url = cam.stream_url
+        stream_url = camera_stream_url(cam)
     finally:
         db.close()
 

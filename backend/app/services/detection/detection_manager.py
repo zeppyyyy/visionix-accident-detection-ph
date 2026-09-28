@@ -5,8 +5,9 @@ import asyncio
 import json
 import queue
 import threading
+import time
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import random
 
@@ -16,15 +17,19 @@ import numpy as np
 from app.core.config import settings
 from app.services.accident_classifier import accident_classifier
 from app.services.learning.replay_buffer import replay_buffer
+from app.services.rtsp_url import redact_url
 from .collision_analyzer import CollisionAnalyzer
 from .color_detector     import ColorDetector
 from .event_logger       import EventLogger
 from .frame_buffer       import frame_buffer
+from .frame_utils        import ai_copy, cap_width, encode_jpeg, group_by_width, should_run_ai
 from .plate_reader       import PlateReader
 from .stream_handler     import StreamHandler
 from .vehicle_detector   import VehicleDetector
 
 _SENTINEL = object()
+
+PREVIEW_JPEG_QUALITY = 82
 
 
 class DetectionManager:
@@ -34,7 +39,7 @@ class DetectionManager:
         self._workers:           dict[str, threading.Thread]   = {}
         self._camera_meta:       dict[str, dict]               = {}   # zone_name etc.
         self._subscribers:       dict[str, set[asyncio.Queue]] = {}
-        self._frame_subscribers: dict[str, set[asyncio.Queue]] = {}
+        self._frame_subscribers: Dict[str, Dict[asyncio.Queue, Optional[int]]] = {}
         self._lock    = threading.Lock()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
 
@@ -63,6 +68,7 @@ class DetectionManager:
                 stream_url=stream_url,
                 on_frame=lambda f: self._put_frame(frame_q, f),
                 fps_limit=10.0,
+                on_status=lambda online, cid=camera_id: self._on_status(cid, online),
             )
             self._streams[camera_id] = handler
             worker = threading.Thread(
@@ -74,7 +80,7 @@ class DetectionManager:
             self._workers[camera_id] = worker
         handler.start()
         worker.start()
-        print(f"[detection] started pipeline for {camera_id} -> {stream_url}")
+        print(f"[detection] started pipeline for {camera_id} -> {redact_url(stream_url)}")
 
     def stop(self, camera_id: str) -> None:
         with self._lock:
@@ -108,17 +114,43 @@ class DetectionManager:
             if subs:
                 subs.discard(q)
 
-    def subscribe_frames(self, camera_id: str) -> asyncio.Queue:
+    def subscribe_frames(self, camera_id: str, width: Optional[int] = None) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue(maxsize=5)
         with self._lock:
-            self._frame_subscribers.setdefault(camera_id, set()).add(q)
+            self._frame_subscribers.setdefault(camera_id, {})[q] = width
         return q
 
     def unsubscribe_frames(self, camera_id: str, q: asyncio.Queue) -> None:
         with self._lock:
             subs = self._frame_subscribers.get(camera_id)
             if subs:
-                subs.discard(q)
+                subs.pop(q, None)
+
+    def _on_status(self, camera_id: str, online: bool) -> None:
+        def _persist() -> None:
+            from app.db.session import SessionLocal  # noqa: PLC0415
+            from app.repositories.device_repository import DeviceRepository  # noqa: PLC0415
+            db = SessionLocal()
+            try:
+                DeviceRepository(db).update_camera_status(camera_id, "online" if online else "offline")
+            except Exception:  # noqa: BLE001
+                db.rollback()
+            finally:
+                db.close()
+        threading.Thread(target=_persist, daemon=True, name=f"status-{camera_id}").start()
+
+    def _broadcast_preview(self, camera_id: str, hd_frame: np.ndarray) -> None:
+        """MJPEG preview: one JPEG per distinct requested width, shared by that width's viewers."""
+        if not (self._loop and not self._loop.is_closed()):
+            return
+        with self._lock:
+            subs = dict(self._frame_subscribers.get(camera_id, {}))
+        if not subs:
+            return
+        for width, queues in group_by_width(subs, settings.STREAM_MAX_WIDTH).items():
+            jpeg = encode_jpeg(cap_width(hd_frame, width), PREVIEW_JPEG_QUALITY)
+            if jpeg:
+                asyncio.run_coroutine_threadsafe(self._broadcast_frame(queues, jpeg), self._loop)
 
     # ── frame ingestion ──────────────────────────────────────────────────────
 
@@ -136,6 +168,7 @@ class DetectionManager:
     # ── detection worker ─────────────────────────────────────────────────────
 
     def _detection_worker(self, camera_id: str, frame_q: queue.Queue) -> None:
+        last_ai = 0.0
         while True:
             try:
                 frame = frame_q.get(timeout=10.0)
@@ -147,27 +180,21 @@ class DetectionManager:
             if frame is _SENTINEL:
                 break
             try:
-                frame_buffer.feed(camera_id, frame)   # keep rolling clip buffer warm
-                self._process(camera_id, frame)
+                frame_buffer.feed(camera_id, frame)           # HD, JPEG-compressed rolling clip buffer
+                self._broadcast_preview(camera_id, frame)     # HD / tile MJPEG preview
+                now = time.monotonic()
+                if should_run_ai(now, last_ai, settings.AI_MAX_FPS):
+                    last_ai = now
+                    self._process(camera_id, ai_copy(frame), frame)   # AI sees a 640px copy
             except Exception as exc:  # noqa: BLE001
                 print(f"[detection] worker error for {camera_id}: {exc}")
 
     # ── frame processing ─────────────────────────────────────────────────────
 
-    def _process(self, camera_id: str, frame: np.ndarray) -> None:
+    def _process(self, camera_id: str, frame: np.ndarray, hd_frame: np.ndarray) -> None:
         h, w = frame.shape[:2]
         zone_name = self._camera_meta.get(camera_id, {}).get("zone_name", "")
 
-        # Broadcast JPEG preview to any MJPEG proxy subscribers
-        # Capture the queue list under the lock HERE (in the thread), then pass it
-        # to the coroutine so the async function never needs to acquire the lock.
-        with self._lock:
-            frame_subs = list(self._frame_subscribers.get(camera_id, set()))
-        if frame_subs and self._loop and not self._loop.is_closed():
-            ok, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 70])
-            if ok:
-                asyncio.run_coroutine_threadsafe(
-                    self._broadcast_frame(frame_subs, jpeg.tobytes()), self._loop)
         raw = self._detector.detect(frame)
 
         results: list[dict] = []
@@ -252,7 +279,7 @@ class DetectionManager:
                 args=(
                     camera_id, status, col.vehicles,
                     col.collision_bbox, col.confidence,
-                    frame.copy(), w, h,
+                    hd_frame.copy(), w, h,
                 ),
                 kwargs={"zone_name": zone_name},
                 daemon=True,
