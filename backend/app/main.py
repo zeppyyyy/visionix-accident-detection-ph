@@ -19,7 +19,7 @@ from app.api.v1 import router as api_v1_router
 from app.db.session import engine, Base, SessionLocal
 from app.models.device import Camera
 from app.models import chat as _chat_models  # noqa: F401 — registers tables with Base
-from app.services.camera_credentials import camera_stream_url
+from app.services.camera_credentials import CredentialError, camera_stream_url
 from app.services.detection.detection_manager import detection_manager
 from app.services.learning.online_learner import online_learner
 
@@ -73,11 +73,31 @@ for _dir, _name, _prefix in [
     app.mount(_prefix, StaticFiles(directory=str(_dir)), name=_name)
 
 
+def _start_saved_cameras() -> None:
+    """Start the reader + detection pipeline for every saved camera so detection never depends on
+    someone having a page open. A camera with an unreadable password is skipped and marked offline."""
+    db = SessionLocal()
+    try:
+        for cam in db.query(Camera).all():
+            zone = cam.zone.name if cam.zone else ""
+            try:
+                detection_manager.start(cam.id, camera_stream_url(cam), zone_name=zone)
+            except CredentialError as exc:
+                print(f"[startup] {cam.id}: {exc}")
+                cam.status = "offline"
+                db.commit()
+            except Exception as exc:  # noqa: BLE001
+                print(f"[startup] {cam.id}: could not start ({type(exc).__name__})")
+    finally:
+        db.close()
+
+
 @app.on_event("startup")
 async def _startup() -> None:
     loop = asyncio.get_running_loop()   # always the real serving loop
     detection_manager.set_loop(loop)
     online_learner.start()
+    await loop.run_in_executor(None, _start_saved_cameras)
     print(f"[startup] event loop set: {loop}")
 
 
