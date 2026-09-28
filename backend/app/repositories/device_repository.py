@@ -40,17 +40,32 @@ class DeviceRepository:
         stream_url: str,
         protocol: str,
         zone_id: Optional[int],
+        username: Optional[str] = None,
+        password_enc: Optional[str] = None,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
     ) -> Camera:
         camera = Camera(
             display_name=display_name,
             stream_url=stream_url,
             protocol=protocol,
             zone_id=zone_id,
+            username=username,
+            password_enc=password_enc,
+            width=width,
+            height=height,
         )
         self.db.add(camera)
         self.db.commit()
         self.db.refresh(camera)
         return camera
+
+    def update_camera_status(self, camera_id: str, status: str) -> None:
+        camera = self.get_camera(camera_id)
+        if camera is None or camera.status == status:
+            return
+        camera.status = status
+        self.db.commit()
 
     def set_kvs_info(
         self,

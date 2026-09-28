@@ -2,7 +2,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from app.db.session import Base
@@ -39,6 +39,13 @@ class Camera(Base):
     kvs_channel_arn = Column(String(200), nullable=True)
     kvs_status      = Column(String(20),  nullable=True)   # created | exists | failed | skipped
     kvs_error       = Column(String(300), nullable=True)   # last failure reason, if any
+
+    # Credentials are stored separately from the clean stream_url; the password is
+    # Fernet-encrypted (app/services/camera_credentials.py) and never returned by the API.
+    username     = Column(String(100), nullable=True)
+    password_enc = Column(Text,        nullable=True)
+    width        = Column(Integer,     nullable=True)   # verified main-stream resolution
+    height       = Column(Integer,     nullable=True)
 
     zone      = relationship("Zone", back_populates="cameras")
     alerts           = relationship("Alert",          back_populates="camera", lazy="select")
