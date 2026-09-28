@@ -155,7 +155,7 @@ class FrameBuffer:
             except Exception as exc:  # noqa: BLE001
                 print(f"[frame_buffer] faststart failed (clip still usable): {exc}")
 
-            print(f"[frame_buffer] saved {len(frames)} frames → {filename}")
+            print(f"[frame_buffer] saved {len(frames)} frames -> {filename}")
             return filename
         except Exception as exc:  # noqa: BLE001
             print(f"[frame_buffer] clip write failed: {exc}")
