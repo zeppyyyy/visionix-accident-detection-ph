@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
 from app.models.device import Camera, DetectionEvent
+from app.services.camera_credentials import CredentialError, camera_stream_url
 from app.services.detection.detection_manager import detection_manager
 
 router = APIRouter(prefix="/detection", tags=["detection"])
@@ -39,7 +40,12 @@ def start_detection(camera_id: str) -> dict:
         cam = db.query(Camera).filter(Camera.id == camera_id).first()
         if cam is None:
             raise HTTPException(status_code=404, detail="Camera not found")
-        detection_manager.start(camera_id, cam.stream_url)
+        try:
+            stream_url = camera_stream_url(cam)
+        except CredentialError as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+        zone_name = cam.zone.name if cam.zone else ""
+        detection_manager.start(camera_id, stream_url, zone_name=zone_name)
         return {"started": camera_id}
     finally:
         db.close()
