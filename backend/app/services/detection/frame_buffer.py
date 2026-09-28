@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 CLIP_DIR = Path(__file__).parents[3] / "clips"
+BUFFER_JPEG_QUALITY = 85
 
 
 # ── MP4 faststart (pure Python) ───────────────────────────────────────────────
@@ -90,7 +91,7 @@ def _apply_faststart(path: Path) -> None:
 # ── Frame buffer ──────────────────────────────────────────────────────────────
 
 class FrameBuffer:
-    """Keeps the last N seconds of frames per camera in memory.
+    """Keeps the last N seconds of JPEG-compressed frames per camera in memory.
 
     Call feed() from the detection worker for every processed frame.
     Call save_clip() when an accident is detected to write an MP4.
@@ -103,11 +104,14 @@ class FrameBuffer:
         self._buffers: dict[str, deque] = {}
 
     def feed(self, camera_id: str, frame: np.ndarray) -> None:
+        ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, BUFFER_JPEG_QUALITY])
+        if not ok:
+            return
         now = time.monotonic()
         if camera_id not in self._buffers:
             self._buffers[camera_id] = deque()
         buf = self._buffers[camera_id]
-        buf.append((now, frame))
+        buf.append((now, jpeg.tobytes()))
         cutoff = now - self._buffer_seconds
         while buf and buf[0][0] < cutoff:
             buf.popleft()
@@ -123,7 +127,9 @@ class FrameBuffer:
 
         now    = time.monotonic()
         cutoff = now - pre_seconds
-        frames = [f for t, f in buf if t >= cutoff]
+        items  = [b for t, b in list(buf) if t >= cutoff]     # snapshot: the worker keeps appending
+        frames = [cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_COLOR) for b in items]
+        frames = [f for f in frames if f is not None]
         if not frames:
             return None
 
