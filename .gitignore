@@ -29,6 +29,12 @@ backend/archive.zip
 *.keras
 datasets/.kagglehub/
 datasets/combined/
+datasets/roboflow/
+datasets/.venv/
+datasets/.env
+
+# Isolated worktrees for subagent-driven-development
+.worktrees/
 
 # IDE
 .vscode/
