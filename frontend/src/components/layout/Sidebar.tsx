@@ -131,7 +131,7 @@ export const Sidebar = () => {
         rounded-xl flex-col items-center py-5 z-50">
         <div className="shrink-0">
           <div className="w-10 h-10 rounded-full flex items-center justify-center">
-            <img src="/logo.png" alt="Visionix" className="w-9 h-9 object-contain" />
+            <img src="/logo_white.png" alt="Visionix" className="w-9 h-9 object-contain" />
           </div>
         </div>
 

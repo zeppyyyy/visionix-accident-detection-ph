@@ -112,7 +112,9 @@ export const AboutPage = () => (
       {/* ── Hero ── */}
       <div className="mb-20">
         <div className="flex items-center gap-2.5 mb-10">
-          <img src="/logo.png" alt="Visionix" className="w-6 h-6 object-contain" />
+          <span className="w-7 h-7 rounded-lg bg-[#2B2B2B] flex items-center justify-center shrink-0">
+            <img src="/logo_white.png" alt="Visionix" className="w-5 h-5 object-contain" />
+          </span>
           <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.1em]">
             Visionix Platform
           </span>
@@ -241,7 +243,9 @@ export const AboutPage = () => (
       {/* ── Footer ── */}
       <div className="border-t border-gray-100 pt-8 flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Visionix" className="w-5 h-5 object-contain" />
+          <span className="w-6 h-6 rounded-md bg-[#2B2B2B] flex items-center justify-center shrink-0">
+            <img src="/logo_white.png" alt="Visionix" className="w-4 h-4 object-contain" />
+          </span>
           <span className="text-xs text-gray-400">Visionix · v1.0 · © 2024 Hagonoy LGU</span>
         </div>
         <span className="flex items-center gap-1.5 text-[11px] text-[#008080] font-medium">
