@@ -103,7 +103,11 @@ def main() -> None:
                          "mechanics only -- see train_yolov11.py's own docstring before using this")
     p.add_argument("--instance-type", default="ml.g4dn.xlarge")
     p.add_argument("--volume-gb", type=int, default=30)
-    p.add_argument("--max-runtime-seconds", type=int, default=3600)
+    p.add_argument("--max-runtime-seconds", type=int, default=10800,
+                    help="safety cap so a hung job can't run forever -- NOT a training-duration estimate. "
+                         "A 20-epoch run on this dataset took ~20 min; a 100-epoch run was still going and "
+                         "got killed by the old 3600s (1hr) default at epoch 72. Size this for the epoch "
+                         "count you're actually requesting, with real headroom.")
     p.add_argument("--wait", action="store_true", help="poll and print status until the job finishes")
     args = p.parse_args()
 

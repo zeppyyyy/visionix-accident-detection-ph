@@ -7,8 +7,12 @@ Runs two models per frame:
     docs/aws/08_SAGEMAKER_YOLOV11_TRAINING.md). Classes: Bus, Car, Jeep, Motor,
     Tricycle, Van — a real local vehicle taxonomy, not COCO's generic set (COCO has
     no "tricycle"/"jeep" class at all; the old code mapped both into "car"/"motorcycle").
-    Verified (training job visionix-yolov11-20260930-083425, 20 epochs): mAP50 0.916,
-    mAP50-95 0.745 on a 2,289-image held-out validation split. Not yet through the
+    Verified (training job visionix-yolov11-20260930-092350, stopped at 72/100
+    epochs by a since-fixed max-runtime bug in launch_sagemaker_training.py --
+    real checkpoint, not the full requested run): mAP50 0.916, mAP50-95 0.750 on
+    a 2,289-image held-out validation split. Metrics plateaued from ~epoch 45
+    onward (fluctuating 0.89-0.92 mAP50 rather than still climbing), so this is
+    likely close to what more epochs on this same dataset would give. Not yet through the
     plan's promotion gate (ONNX export, edge-hardware test) — real-camera accuracy is
     IMPLEMENTED_NOT_VERIFIED until that happens.
   - **Person model**: the original YOLOv8 COCO cascade, unchanged. The vehicle model
