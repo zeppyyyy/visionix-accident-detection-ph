@@ -1,0 +1,6 @@
+# Extra dependency for the SageMaker training container running train_yolov11.py.
+# backend/requirements.txt already pins ultralytics>=8.0.0 for the live app's
+# YOLOv8n inference; this pin is separate and scoped to the training job only
+# (a newer minimum, since YOLOv11 architecture support needs a newer release
+# than what the app strictly requires for its current YOLOv8n model).
+ultralytics>=8.3.0
