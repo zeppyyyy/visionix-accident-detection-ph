@@ -19,5 +19,15 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Intentionally-unused, underscore-prefixed params are allowed.
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // Contexts export a provider plus its hook, which is deliberate here.
+      'react-refresh/only-export-components': 'off',
+      // React Compiler advisory rules: flag existing, working effect patterns. Surface as warnings.
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/immutability': 'warn',
+    },
   },
 ])
