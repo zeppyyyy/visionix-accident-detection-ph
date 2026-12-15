@@ -7,15 +7,19 @@ import {
   LightModeOutlined,
   DarkModeOutlined,
   KeyboardArrowDownOutlined,
-  SwapHorizOutlined,
+  LogoutOutlined,
   ManageAccountsOutlined,
   AddOutlined,
 } from '@mui/icons-material'
 import { Searchbar } from './Searchbar'
 import { useDevices } from '../../contexts/DeviceContext'
+import { useAuth } from '../../contexts/AuthContext'
+
+const ROLE_LABEL = { admin: 'Administrator', responder: 'Emergency Responder' } as const
 
 export const TopBar = () => {
   const { openModal } = useDevices()
+  const { user, signOut, hasRole } = useAuth()
   const navigate = useNavigate()
   const [darkMode, setDarkMode] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -40,22 +44,25 @@ export const TopBar = () => {
       Desktop: offset for sidebar, left: 5.25rem, right: 1rem, top: 1rem
       Fixed so it stays above scrollable content.
     */
-    <header className="fixed bg-white rounded-xl shadow-sm px-4 lg:px-5 py-3 flex items-center gap-3 z-10
-      top-2 left-4 right-4
+    <header className="fixed z-10 flex items-center gap-2.5
+      top-0 left-0 right-0 h-[calc(4rem_+_env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4
+      bg-white/85 backdrop-blur-xl border-b border-gray-200/70
+      lg:h-auto lg:pt-0 lg:px-5 lg:py-3 lg:gap-3 lg:rounded-xl lg:shadow-sm lg:border-0 lg:bg-white
       lg:top-4 lg:left-[5.25rem] lg:right-4">
 
       {/* Searchbar */}
       <Searchbar className="w-full" />
 
-      {/* Add Device — hidden on small screens to save space */}
-      <button
+      {/* Add Device — icon-only on phones, labelled from the sm breakpoint up. Administrators only. */}
+      {hasRole('admin') && <button
         type="button"
         onClick={openModal}
-        className="hidden sm:flex px-4 py-2 bg-[#008080] text-white text-sm rounded-full hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 items-center gap-1.5"
+        aria-label="Add device"
+        className="flex sm:px-4 sm:py-2 w-11 h-11 sm:w-auto sm:h-auto items-center justify-center sm:justify-start gap-1.5 bg-[#008080]/10 text-[#008080] sm:bg-[#008080] sm:text-white text-sm rounded-full hover:bg-[#008080]/20 sm:hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 active:scale-95"
       >
-        <AddOutlined style={{ fontSize: 16 }} />
-        Add Device
-      </button>
+        <AddOutlined style={{ fontSize: 18 }} />
+        <span className="hidden sm:inline">Add Device</span>
+      </button>}
 
       <div className="flex-1" />
 
@@ -64,7 +71,7 @@ export const TopBar = () => {
         <button
           type="button"
           onClick={() => { setNotifOpen(p => !p); setProfileOpen(false) }}
-          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors relative"
+          className="w-11 h-11 lg:w-10 lg:h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors relative"
         >
           {notifOpen
             ? <Notifications style={{ fontSize: 20 }} className="text-[#008080]" />
@@ -114,11 +121,11 @@ export const TopBar = () => {
           className="flex items-center gap-2 lg:gap-2.5 px-2 lg:px-3 py-1.5 rounded-full hover:bg-gray-100 transition-colors"
         >
           <div className="w-8 h-8 rounded-full bg-[#008080] flex items-center justify-center shrink-0">
-            <span className="text-white text-xs font-semibold">JD</span>
+            <span className="text-white text-xs font-semibold">{(user?.email ?? '?')[0].toUpperCase()}</span>
           </div>
           <div className="text-left hidden md:block">
-            <p className="text-sm font-medium text-gray-700 leading-tight">Juan Dela Cruz</p>
-            <p className="text-xs text-gray-400 leading-tight">juan@resq.ph</p>
+            <p className="text-sm font-medium text-gray-700 leading-tight">{user?.email}</p>
+            <p className="text-xs text-gray-400 leading-tight">{user ? ROLE_LABEL[user.role] : ''}</p>
           </div>
           <KeyboardArrowDownOutlined
             style={{ fontSize: 18 }}
@@ -129,10 +136,9 @@ export const TopBar = () => {
         {profileOpen && (
           <div className="absolute right-0 top-12 w-52 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden z-20">
             <div className="px-4 py-3 border-b border-gray-100">
-              <p className="text-sm font-semibold text-gray-700">John Francis Robles</p>
-              <p className="text-xs text-gray-400">johnfranciszuniga.robles@gmail.com</p>
+              <p className="text-sm font-semibold text-gray-700 break-all">{user?.email}</p>
               <span className="inline-block mt-1 text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full">
-                Surveillance
+                {user ? ROLE_LABEL[user.role] : ''}
               </span>
             </div>
             <button
@@ -143,9 +149,13 @@ export const TopBar = () => {
               <ManageAccountsOutlined style={{ fontSize: 18 }} className="text-gray-400" />
               Profile settings
             </button>
-            <button type="button" className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
-              <SwapHorizOutlined style={{ fontSize: 18 }} className="text-gray-400" />
-              Switch account
+            <button
+              type="button"
+              onClick={async () => { setProfileOpen(false); await signOut(); navigate('/login', { replace: true }) }}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+            >
+              <LogoutOutlined style={{ fontSize: 18 }} className="text-red-400" />
+              Sign out
             </button>
           </div>
         )}

@@ -7,9 +7,10 @@ interface SheetProps {
   open:    boolean
   onClose: () => void
   children: ReactNode
+  ariaLabel?: string
 }
 
-export const Sheet = ({ open, onClose, children }: SheetProps) => {
+export const Sheet = ({ open, onClose, children, ariaLabel }: SheetProps) => {
   useEffect(() => {
     if (!open) return
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -27,6 +28,7 @@ export const Sheet = ({ open, onClose, children }: SheetProps) => {
       <div
         role="dialog"
         aria-modal="true"
+        aria-label={ariaLabel}
         className="relative w-full sm:max-w-2xl sm:mb-0 mb-0 bg-[#111] rounded-t-2xl sm:rounded-2xl
           shadow-2xl overflow-hidden max-h-[90vh] flex flex-col card-enter"
         onClick={(e) => e.stopPropagation()}

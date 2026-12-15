@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`)
@@ -6,7 +6,7 @@ async function get<T>(path: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export type TimeRange = '7D' | '30D' | '90D'
+export type TimeRange = '7D' | '30D' | '90D' | '1Y'
 
 export interface IncidentRecord {
   id:          string

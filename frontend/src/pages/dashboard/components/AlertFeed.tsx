@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  WarningAmberOutlined, VideocamOutlined, PlaceOutlined,
+  VideocamOutlined, PlaceOutlined,
   CheckCircleOutlined, LocalShippingOutlined, ClearOutlined, ThumbDownOutlined,
 } from '@mui/icons-material'
 import type { StoredAccident } from '../../../api/accidents'

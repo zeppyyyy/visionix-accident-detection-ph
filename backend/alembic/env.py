@@ -11,7 +11,8 @@ from alembic import context
 from app.core.config import settings
 from app.db.session import Base
 from app.models import device as _device_models  # noqa: F401 — registers tables with Base
-from app.models import chat as _chat_models       # noqa: F401 — registers tables with Base
+from app.models import auth as _auth_models        # noqa: F401 — registers tables with Base
+from app.models import evaluation as _evaluation_models  # noqa: F401 — registers tables with Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

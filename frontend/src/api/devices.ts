@@ -2,7 +2,7 @@ import type {
   ApiCamera, ApiZone, AddCameraPayload, AddCameraResponse, ProbeRequestPayload, ProbeResult,
 } from '../types/device'
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 /** Width of dashboard/grid tile previews (the detail view asks for full HD by omitting the width). */
 export const TILE_PREVIEW_WIDTH = 960
@@ -13,6 +13,15 @@ export const TILE_PREVIEW_WIDTH = 960
  */
 export const getCameraStreamUrl = (cameraId: string, width?: number) =>
   `${BASE}/api/v1/devices/cameras/${cameraId}/proxy${width ? `?w=${width}` : ''}`
+
+/**
+ * Low-latency WHEP (WebRTC) URL — proxied through the authenticated API, not
+ * MediaMTX directly. MediaMTX's WebRTC listener is loopback-only; this is the
+ * only path a browser can reach it through, and it requires the same session
+ * cookie every other camera route needs.
+ */
+export const getCameraWebrtcUrl = (cameraId: string) =>
+  `${BASE}/api/v1/devices/cameras/${cameraId}/webrtc/whep`
 
 const errorMessage = (body: unknown, status: number): string => {
   const detail = (body as { detail?: unknown } | null)?.detail

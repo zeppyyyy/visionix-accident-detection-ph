@@ -1,7 +1,7 @@
 import { plural } from './format.ts'
 
 export interface HeadlineInput {
-  range:         '7D' | '30D' | '90D'
+  range:         '7D' | '30D' | '90D' | '1Y'
   total:         number
   /** this period minus previous period; null when there is no previous-period data */
   totalDelta:    number | null
@@ -12,7 +12,7 @@ export interface HeadlineInput {
   cameraCount:   number
 }
 
-const DAYS = { '7D': 7, '30D': 30, '90D': 90 } as const
+const DAYS = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 } as const
 
 export const buildHeadline = (h: HeadlineInput): string => {
   const days   = DAYS[h.range]

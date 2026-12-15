@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FiberManualRecord } from '@mui/icons-material'
 
 interface CameraCardProps {
@@ -8,12 +8,30 @@ interface CameraCardProps {
   streamUrl?:  string
   label?:      string
   hasAlert?:   boolean
+  isOnline?:   boolean
 }
 
-export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, streamUrl, label, hasAlert = false }: CameraCardProps) => {
-  const zone = label ?? name
+export const CameraCard = ({
+  name, delayClass = 'anim-delay-0', onSelect, streamUrl, label, hasAlert = false, isOnline = true,
+}: CameraCardProps) => {
+  const title = label ?? name
   const [loaded,  setLoaded]  = useState(false)
   const [errored, setErrored] = useState(false)
+
+  // `isOnline` reflects the backend's RTSP connection to the camera — this tile's own
+  // <img> connection can drop for its own reasons without the camera ever going
+  // offline, so retry on a timer whenever the tile is actually stuck on "No Signal,"
+  // rather than only when `isOnline` itself flips.
+  useEffect(() => {
+    if (!errored) return
+    const id = setInterval(() => {
+      setErrored(false)
+      setLoaded(false)
+    }, 8000)
+    return () => clearInterval(id)
+  }, [errored])
+
+  const showStream = isOnline && streamUrl && !errored
 
   return (
     <div className={`relative aspect-video card-enter ${delayClass} rounded-xl
@@ -30,7 +48,7 @@ export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, stream
         <div className="absolute inset-0 bg-gradient-to-br from-[#1c1c1c] via-[#242424] to-[#1c1c1c]" />
 
         {/* Live MJPEG stream */}
-        {streamUrl && !errored && (
+        {showStream && (
           <img
             src={streamUrl}
             alt={label ?? name}
@@ -42,7 +60,7 @@ export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, stream
         )}
 
         {/* Connecting spinner — shown while stream hasn't delivered first frame */}
-        {streamUrl && !loaded && !errored && (
+        {showStream && !loaded && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
             <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white/60 animate-spin" />
             <span className="text-[9px] font-medium text-white/30 tracking-wide">Connecting…</span>
@@ -50,10 +68,10 @@ export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, stream
         )}
 
         {/* Offline / error state */}
-        {(!streamUrl || errored) && (
+        {!showStream && (
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/20">
-              {errored ? 'No Signal' : 'No Preview'}
+              {!isOnline ? 'Offline' : errored ? 'No Signal' : 'No Preview'}
             </span>
           </div>
         )}
@@ -62,10 +80,15 @@ export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, stream
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between
           px-2.5 pt-2 pb-5 bg-gradient-to-b from-black/65 to-transparent">
           <div className="flex items-center gap-1.5">
-            <FiberManualRecord className="text-red-500 animate-pulse" style={{ fontSize: 7 }} />
-            <span className="text-white text-[11px] font-bold leading-none tracking-wide">{name}</span>
+            <FiberManualRecord
+              className={isOnline ? 'text-red-500 animate-pulse' : 'text-gray-400'}
+              style={{ fontSize: 7 }}
+            />
+            <span className="text-white text-[11px] font-bold leading-none tracking-wide">{title}</span>
+            {!isOnline && (
+              <span className="text-gray-300 text-[9px] font-semibold uppercase tracking-wide">Offline</span>
+            )}
           </div>
-          <span className="text-white/35 text-[9px] font-medium">{zone}</span>
         </div>
 
         {hasAlert && (
@@ -76,7 +99,7 @@ export const CameraCard = ({ name, delayClass = 'anim-delay-0', onSelect, stream
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-white/[0.04]
           transition-opacity duration-100" />
 
-        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-green-400" />
+        <div className={`absolute bottom-0 left-0 right-0 h-[2px] ${isOnline ? 'bg-green-400' : 'bg-gray-500'}`} />
       </button>
     </div>
   )

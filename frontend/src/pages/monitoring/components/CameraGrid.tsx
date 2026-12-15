@@ -19,9 +19,10 @@ interface CameraGridProps {
   onSelect?:     (name: string) => void
   streamUrlMap?: Record<string, string>
   labelMap?:     Record<string, string>
+  statusMap?:    Record<string, string>
 }
 
-export const CameraGrid = ({ cameras, cols, onSelect, streamUrlMap, labelMap }: CameraGridProps) => (
+export const CameraGrid = ({ cameras, cols, onSelect, streamUrlMap, labelMap, statusMap }: CameraGridProps) => (
   <div className="flex-1 overflow-y-auto min-h-0 scrollbar-thin-minimal">
     <div
       key={`${cols}-${cameras.join(',')}`}
@@ -35,6 +36,7 @@ export const CameraGrid = ({ cameras, cols, onSelect, streamUrlMap, labelMap }: 
           onSelect={onSelect}
           streamUrl={streamUrlMap?.[name]}
           label={labelMap?.[name]}
+          isOnline={statusMap?.[name] !== 'offline'}
         />
       ))}
     </div>

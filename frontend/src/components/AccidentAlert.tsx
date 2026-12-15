@@ -9,7 +9,7 @@ export const AccidentAlert = () => {
   const recentAccidents         = useRecentAccidents()
   const [visible, setVisible]   = useState<RecentAccident | null>(null)
   const lastTimestampRef        = useRef<string>('')
-  const timerRef                = useRef<ReturnType<typeof setTimeout>>()
+  const timerRef                = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
     // Only toast for confirmed accidents

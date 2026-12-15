@@ -5,8 +5,7 @@ import { CameraFeed } from '../../../components/CameraFeed'
 import { getCameraStreamUrl, TILE_PREVIEW_WIDTH } from '../../../api/devices'
 import type { ApiCamera } from '../../../types/device'
 
-const streamUrl = (cam: ApiCamera) =>
-  cam.protocol === 'http' && !cam.has_credentials ? cam.stream_url : getCameraStreamUrl(cam.id, TILE_PREVIEW_WIDTH)
+const streamUrl = (cam: ApiCamera) => getCameraStreamUrl(cam.id, TILE_PREVIEW_WIDTH)
 
 interface CCTVCardProps {
   className?: string
@@ -28,14 +27,20 @@ const MiniThumb = ({
     className={`relative aspect-video bg-[#1c1c1c] hover:bg-[#252525] transition-colors group overflow-hidden
       ${active ? 'ring-1 ring-inset ring-[#008080]/70' : ''}`}
   >
-    <CameraFeed
-      streamUrl={streamUrl(cam)}
-      alt={cam.display_name}
-      className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-    />
+    {cam.status !== 'offline' ? (
+      <CameraFeed
+        streamUrl={streamUrl(cam)}
+        alt={cam.display_name}
+        className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+      />
+    ) : (
+      <div className="absolute inset-0 flex items-center justify-center bg-[#1c1c1c]">
+        <span className="text-white/20 text-[8px] font-bold tracking-widest uppercase">Offline</span>
+      </div>
+    )}
     <div className="absolute bottom-0 left-0 right-0 px-1.5 py-1 bg-black/70">
       <div className="flex items-center gap-1">
-        <span className="w-1 h-1 rounded-full shrink-0 bg-emerald-400" />
+        <span className={`w-1 h-1 rounded-full shrink-0 ${cam.status !== 'offline' ? 'bg-emerald-400' : 'bg-gray-500'}`} />
         <span className="text-white/50 text-[8px] font-mono truncate">
           {cam.display_name || cam.id}
         </span>
@@ -72,7 +77,7 @@ export const CCTVCard = ({ className = '' }: CCTVCardProps) => {
         <div className="absolute inset-0 bg-[#1a1a1a]" />
 
         {/* Live stream — MJPEG proxy handles both HTTP and RTSP */}
-        {active && (
+        {active && active.status !== 'offline' && (
           <CameraFeed
             streamUrl={streamUrl(active)}
             alt={active.display_name || active.id}
@@ -98,13 +103,25 @@ export const CCTVCard = ({ className = '' }: CCTVCardProps) => {
           </div>
         )}
 
+        {/* Camera exists but is offline */}
+        {active && active.status === 'offline' && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <p className="text-white/20 text-[10px] font-mono tracking-widest">CAMERA OFFLINE</p>
+          </div>
+        )}
+
         {/* Top bar */}
         <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {active && (
               <div className="flex items-center gap-1.5 bg-black/70 backdrop-blur-sm rounded-full px-2.5 py-1">
-                <FiberManualRecord className="text-red-500 animate-pulse" style={{ fontSize: 7 }} />
-                <span className="text-white text-[10px] font-semibold tracking-wide">LIVE</span>
+                <FiberManualRecord
+                  className={active.status === 'offline' ? 'text-gray-400' : 'text-red-500 animate-pulse'}
+                  style={{ fontSize: 7 }}
+                />
+                <span className="text-white text-[10px] font-semibold tracking-wide">
+                  {active.status === 'offline' ? 'OFFLINE' : 'LIVE'}
+                </span>
               </div>
             )}
             {active && (

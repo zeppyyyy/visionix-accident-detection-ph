@@ -31,6 +31,7 @@ export const MonitoringPage = () => {
 
   const streamUrlMap = Object.fromEntries(apiCameras.map((c) => [c.id, getCameraStreamUrl(c.id, TILE_PREVIEW_WIDTH)]))
   const labelMap     = Object.fromEntries(apiCameras.map((c) => [c.id, c.display_name || c.zone_name]))
+  const statusMap    = Object.fromEntries(apiCameras.map((c) => [c.id, c.status]))
 
   const filteredCams = selectedZone
     ? apiCameras.filter((c) => c.zone_name === selectedZone)
@@ -76,7 +77,7 @@ export const MonitoringPage = () => {
 
       {/* ── Main panel ── */}
       <div className="
-        fixed top-16 left-0 right-0 bottom-14
+        fixed top-[calc(4rem_+_env(safe-area-inset-top))] left-0 right-0 bottom-[calc(54px_+_env(safe-area-inset-bottom))]
         flex flex-col gap-3 px-4 pt-3 pb-3
         lg:top-[6rem] lg:left-[21rem] xl:left-[22rem] lg:right-[1rem] lg:bottom-[1rem]
         lg:px-0 lg:pt-0 lg:pb-0 lg:gap-4
@@ -161,6 +162,7 @@ export const MonitoringPage = () => {
             onSelect={setSelected}
             streamUrlMap={streamUrlMap}
             labelMap={labelMap}
+            statusMap={statusMap}
           />
         )}
       </div>

@@ -136,6 +136,18 @@ def main(argv=None) -> None:
         project=str(args.model_dir),
         name="visionix-yolov11",
         exist_ok=True,
+        # Augmentation: mosaic and mixup add variety for small datasets; the rest mimic camera
+        # angle, lighting and zoom differences between sites.
+        mosaic=1.0,
+        mixup=0.15,
+        close_mosaic=10,
+        fliplr=0.5,
+        degrees=5.0,
+        translate=0.1,
+        scale=0.5,
+        hsv_h=0.015,
+        hsv_s=0.7,
+        hsv_v=0.4,
     )
     logger.info("Training complete: %s", results.save_dir)
 

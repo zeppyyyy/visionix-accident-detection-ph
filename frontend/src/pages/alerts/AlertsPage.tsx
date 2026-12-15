@@ -19,6 +19,7 @@ import {
 } from '../../components/detection/AccidentDisplay'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { Card } from '../../components/ui/Card'
 
 const CONFIRMED_POLL_MS = 5_000
 const PENDING_POLL_MS   = 8_000
@@ -40,11 +41,15 @@ const toPriority = (confidence: number): Priority => {
   return 'low'
 }
 
+// A single ordinal ramp (teal → amber → orange → red) rather than unrelated
+// hues per level — severity is one dimension, so its colour should read as
+// one escalating scale. Teal doubles as the app's one accent colour, used
+// here for the mildest tier since "low" isn't a warning, just least urgent.
 const PRI = {
-  critical: { label: 'Critical', stripe: 'bg-red-500',    dot: 'bg-red-500',    labelColor: 'text-red-700'    },
-  high:     { label: 'High',     stripe: 'bg-orange-400', dot: 'bg-orange-400', labelColor: 'text-orange-600' },
-  medium:   { label: 'Medium',   stripe: 'bg-amber-400',  dot: 'bg-amber-400',  labelColor: 'text-amber-600'  },
-  low:      { label: 'Low',      stripe: 'bg-sky-400',    dot: 'bg-sky-400',    labelColor: 'text-sky-600'    },
+  critical: { label: 'Critical', stripe: 'bg-red-500',      dot: 'bg-red-500',      labelColor: 'text-red-700'      },
+  high:     { label: 'High',     stripe: 'bg-orange-400',   dot: 'bg-orange-400',   labelColor: 'text-orange-600'   },
+  medium:   { label: 'Medium',   stripe: 'bg-amber-400',    dot: 'bg-amber-400',    labelColor: 'text-amber-600'    },
+  low:      { label: 'Low',      stripe: 'bg-[#008080]',    dot: 'bg-[#008080]',    labelColor: 'text-[#008080]'    },
 } as const
 
 const SEV_DOT: Record<SevFilter, string> = {
@@ -52,7 +57,7 @@ const SEV_DOT: Record<SevFilter, string> = {
   critical: 'bg-red-400',
   high:     'bg-orange-400',
   medium:   'bg-amber-400',
-  low:      'bg-sky-400',
+  low:      'bg-[#008080]',
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -60,37 +65,63 @@ const SEV_DOT: Record<SevFilter, string> = {
 const withinHours = (iso: string, h: number): boolean =>
   Date.now() - new Date(iso).getTime() < h * 3_600_000
 
-// ── Summary bar ───────────────────────────────────────────────────────────────
+// ── Summary tiles ────────────────────────────────────────────────────────────
+// Same KPI-tile pattern as Reports & Profile: uppercase label, large tabular
+// value, colour used only where the number itself is a status.
+
+const GOOD = '#059669'
+const WARN = '#F59E0B'
+const BAD  = '#EF4444'
+
+const StatTile = ({
+  label, value, note, valueColor,
+}: { label: string; value: number; note: string; valueColor?: string }) => (
+  <Card padded={false} className="p-4">
+    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">{label}</span>
+    <p className="mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums" style={{ color: valueColor ?? '#111827' }}>
+      {value}
+    </p>
+    <p className="mt-1.5 text-[11px] text-gray-500">{note}</p>
+  </Card>
+)
 
 const SummaryBar = ({
   confirmed,
   pending,
+  history,
 }: {
   confirmed: StoredAccident[]
   pending:   StoredAccident[]
+  history:   StoredAccident[]
 }) => {
   const critical = confirmed.filter((a) => toPriority(a.confidence) === 'critical').length
   const high     = confirmed.filter((a) => toPriority(a.confidence) === 'high').length
-  const medium   = confirmed.filter((a) => toPriority(a.confidence) === 'medium').length
-
-  const items = [
-    { dot: 'bg-gray-400',   value: confirmed.length, label: 'active alerts' },
-    { dot: 'bg-red-500',    value: critical,          label: 'critical'      },
-    { dot: 'bg-orange-400', value: high,              label: 'high'          },
-    { dot: 'bg-amber-400',  value: medium,            label: 'medium'        },
-    { dot: 'bg-amber-500',  value: pending.length,    label: 'pending review'},
-  ]
 
   return (
-    <div className="flex items-center flex-wrap gap-0 bg-white border border-gray-200 rounded-md
-      overflow-hidden divide-x divide-gray-100">
-      {items.map(({ dot, value, label }) => (
-        <div key={label} className="flex items-center gap-2 px-4 py-2.5">
-          <div className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
-          <span className="text-sm font-semibold text-gray-900 tabular-nums">{value}</span>
-          <span className="text-xs text-gray-500">{label}</span>
-        </div>
-      ))}
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <StatTile
+        label="Active alerts"
+        value={confirmed.length}
+        note={confirmed.length > 0 ? `${critical} critical · ${high} high` : 'Nothing active'}
+        valueColor={critical > 0 ? BAD : confirmed.length > 0 ? WARN : GOOD}
+      />
+      <StatTile
+        label="Critical"
+        value={critical}
+        note="Needs immediate response"
+        valueColor={critical > 0 ? BAD : GOOD}
+      />
+      <StatTile
+        label="Pending review"
+        value={pending.length}
+        note={pending.length > 0 ? 'Awaiting verification' : 'Nothing to review'}
+        valueColor={pending.length > 0 ? WARN : GOOD}
+      />
+      <StatTile
+        label="All records"
+        value={history.length}
+        note="Total accident events logged"
+      />
     </div>
   )
 }
@@ -135,33 +166,30 @@ const FilterBar = ({
         placeholder="Search camera, zone, vehicle, plate…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-md
+        className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl
           text-gray-900 placeholder:text-gray-400 focus:outline-none
-          focus:ring-1 focus:ring-gray-400 focus:border-gray-400 transition-colors"
+          focus:ring-1 focus:ring-[#008080]/40 focus:border-[#008080]/40 transition-colors"
       />
     </div>
 
     {/* Severity filter — alerts tab only */}
     {tab === 'alerts' && (
-      <div className="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden shrink-0">
+      <div className="flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 shrink-0">
         {SEV_OPTIONS.map((opt) => (
           <button
             key={opt.value}
             type="button"
+            aria-pressed={severity === opt.value}
             onClick={() => setSeverity(opt.value)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
-              border-r border-gray-100 last:border-r-0 transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
+              transition-all duration-150 ${
               severity === opt.value
-                ? 'bg-gray-900 text-white'
-                : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             {opt.value !== 'all' && (
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  severity === opt.value ? 'bg-white/60' : SEV_DOT[opt.value]
-                }`}
-              />
+              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${SEV_DOT[opt.value]}`} />
             )}
             {opt.label}
           </button>
@@ -170,17 +198,17 @@ const FilterBar = ({
     )}
 
     {/* Time filter */}
-    <div className="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden shrink-0">
+    <div className="flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 shrink-0">
       {TIME_OPTIONS.map((opt) => (
         <button
           key={opt.value}
           type="button"
+          aria-pressed={time === opt.value}
           onClick={() => setTime(opt.value)}
-          className={`px-3 py-1.5 text-xs font-medium border-r border-gray-100
-            last:border-r-0 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
             time === opt.value
-              ? 'bg-gray-900 text-white'
-              : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+              ? 'bg-white text-gray-900 shadow-sm'
+              : 'text-gray-500 hover:text-gray-700'
           }`}
         >
           {opt.label}
@@ -611,7 +639,7 @@ export const AlertsPage = () => {
 
   return (
     <div className="
-      fixed top-16 left-0 right-0 bottom-14
+      fixed top-[calc(4rem_+_env(safe-area-inset-top))] left-0 right-0 bottom-[calc(54px_+_env(safe-area-inset-bottom))]
       lg:top-[6rem] lg:left-[5rem] lg:right-[1rem] lg:bottom-[1rem]
       flex flex-col gap-3 px-4 pt-3 pb-3
       lg:px-0 lg:pt-0 lg:pb-0
@@ -620,7 +648,7 @@ export const AlertsPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between gap-4 shrink-0">
         <div>
-          <h1 className="text-base font-semibold text-gray-900">Alerts &amp; Review</h1>
+          <h1 className="text-lg font-semibold text-gray-900 tracking-tight">Alerts &amp; Review</h1>
           <p className="text-xs text-gray-500 mt-0.5">
             Live accident alerts and pending verification queue
           </p>
@@ -635,7 +663,7 @@ export const AlertsPage = () => {
             type="button"
             onClick={() => tab === 'alerts' ? loadConfirmed() : tab === 'pending' ? loadPending() : loadHistory()}
             className="flex items-center gap-1.5 text-xs font-medium text-gray-600
-              bg-white border border-gray-200 hover:border-gray-300 rounded-md
+              bg-white border border-gray-100 shadow-sm hover:border-gray-200 rounded-xl
               px-3 py-1.5 transition-colors"
           >
             <RefreshOutlined style={{ fontSize: 14 }} />
@@ -644,9 +672,9 @@ export const AlertsPage = () => {
         </div>
       </div>
 
-      {/* Summary bar */}
+      {/* Summary tiles */}
       <div className="shrink-0">
-        <SummaryBar confirmed={confirmed} pending={pending} />
+        <SummaryBar confirmed={confirmed} pending={pending} history={history} />
       </div>
 
       {/* Tabs */}
@@ -683,7 +711,7 @@ export const AlertsPage = () => {
       ) : (
         <div className="flex-1 min-h-0 flex gap-3">
           {/* List column — full width below lg until a row is selected; fixed width beside the detail panel at lg+ */}
-          <div className={`min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto
+          <div className={`min-h-0 bg-white border border-gray-100 shadow-sm rounded-2xl overflow-y-auto
             flex-1 lg:flex-none lg:w-[22rem] lg:shrink-0 ${selectedAcc ? 'hidden lg:block' : ''}`}>
             {tab === 'alerts' ? (
               filteredConfirmed.length === 0 ? (
@@ -732,12 +760,12 @@ export const AlertsPage = () => {
           {/* Detail column */}
           {!selectedAcc && (
             <div className="hidden lg:flex flex-1 min-h-0 items-center justify-center
-              bg-white border border-gray-200 rounded-lg">
+              bg-white border border-gray-100 shadow-sm rounded-2xl">
               <p className="text-sm text-gray-400">Select an incident to review</p>
             </div>
           )}
           {selectedAcc && (
-            <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg overflow-y-auto">
+            <div className="flex-1 min-h-0 bg-white border border-gray-100 shadow-sm rounded-2xl overflow-y-auto">
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}

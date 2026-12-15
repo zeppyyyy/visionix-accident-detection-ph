@@ -8,10 +8,13 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
+from app.services import s3_clips
 from sqlalchemy.orm import Session
 
+from app.api.deps import require_admin, require_roles
 from app.core.config import settings
+from app.models.auth import ROLE_ADMIN, ROLE_RESPONDER
 from app.db.session import get_db
 from app.models.device import AccidentEvent, Alert
 
@@ -69,12 +72,28 @@ def _learn_from_review(
 
 # ── serialiser ────────────────────────────────────────────────────────────────
 
+# detected_at is stored as a naive UTC datetime (models/device.py default, dashboard.py agrees).
+def _to_utc_naive(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt
+    return dt.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _utc_iso(dt: Optional[datetime]) -> Optional[str]:
+    """ISO string that says it is UTC, so browsers convert it to local time correctly."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
+
+
 def _serialize(row: AccidentEvent) -> dict:
     vehicle_types_raw = getattr(row, "vehicle_types", None)
     return {
         "id":                  row.id,
         "camera_id":           row.camera_id,
-        "detected_at":         row.detected_at.isoformat() if row.detected_at else None,
+        "detected_at":         _utc_iso(row.detected_at),
         "status":              getattr(row, "status", "pending"),
         "zone_name":           getattr(row, "zone_name", None),
         "vehicles":            json.loads(row.vehicles)       if row.vehicles       else [],
@@ -94,16 +113,30 @@ def _serialize(row: AccidentEvent) -> dict:
 
 @router.get("")
 def list_accidents(
-    limit:     int            = Query(50, ge=1, le=200),
-    camera_id: Optional[str] = Query(None),
-    status:    Optional[str] = Query(None, description="confirmed|pending|rejected|escalated"),
-    db:        Session        = Depends(get_db),
+    limit:     int                         = Query(50, ge=1, le=200),
+    camera_id: Optional[str]               = Query(None),
+    status:    Optional[str]               = Query(None, description="confirmed|pending|rejected|escalated"),
+    since:     Optional[datetime]          = Query(None, description="Only events detected at/after this instant (ISO 8601; naive = UTC)"),
+    until:     Optional[datetime]          = Query(None, description="Only events detected before this instant (ISO 8601; naive = UTC)"),
+    order:     Literal["newest", "oldest"] = Query("newest"),
+    has_clip:  bool                        = Query(False, description="Only events with a saved clip"),
+    db:        Session                     = Depends(get_db),
 ) -> list[dict]:
-    q = db.query(AccidentEvent).order_by(AccidentEvent.detected_at.desc())
+    q = db.query(AccidentEvent)
+    if has_clip:
+        q = q.filter(AccidentEvent.clip_path.isnot(None))
     if camera_id:
         q = q.filter(AccidentEvent.camera_id == camera_id)
     if status:
         q = q.filter(AccidentEvent.status == status)
+    if since:
+        q = q.filter(AccidentEvent.detected_at >= _to_utc_naive(since))
+    if until:
+        q = q.filter(AccidentEvent.detected_at < _to_utc_naive(until))
+    if order == "oldest":
+        q = q.order_by(AccidentEvent.detected_at.asc(), AccidentEvent.id.asc())
+    else:
+        q = q.order_by(AccidentEvent.detected_at.desc(), AccidentEvent.id.desc())
     return [_serialize(r) for r in q.limit(limit).all()]
 
 
@@ -147,7 +180,8 @@ def get_accident(event_id: int, db: Session = Depends(get_db)) -> dict:
 
 # ── human review actions ──────────────────────────────────────────────────────
 
-@router.patch("/{event_id}/review")
+@router.patch("/{event_id}/review",
+              dependencies=[Depends(require_roles(ROLE_ADMIN, ROLE_RESPONDER))])
 def review_accident(
     event_id: int,
     action: Literal["confirm", "reject", "escalate", "clear", "dispatch"] = Body(..., embed=True),
@@ -190,9 +224,17 @@ def review_accident(
         raise HTTPException(status_code=500, detail="DB error")
 
     # Feed human decision back into the replay buffer so the model learns
-    # from reviewer corrections.  Runs off the request thread.
-    if new_status in ("confirmed", "rejected"):
-        label = 1 if new_status == "confirmed" else 0
+    # from reviewer corrections. Runs off the request thread.
+    #
+    # Only "confirm"/"dispatch" (real accident, act on it) and "reject"
+    # (explicitly "Mark as false positive" in the UI) carry a reliable
+    # ground-truth label. "clear"/"escalate" are soft dismissals with no
+    # stated meaning either way, so they are intentionally excluded —
+    # feeding them in would add label noise, not signal.
+    _POSITIVE_REVIEW_STATUSES = ("confirmed", "dispatched")
+    _NEGATIVE_REVIEW_STATUSES = ("rejected",)
+    if new_status in _POSITIVE_REVIEW_STATUSES or new_status in _NEGATIVE_REVIEW_STATUSES:
+        label = 1 if new_status in _POSITIVE_REVIEW_STATUSES else 0
         threading.Thread(
             target=_learn_from_review,
             args=(snapshot_name, collision_bbox_j, label),
@@ -215,6 +257,23 @@ def get_snapshot(event_id: int, db: Session = Depends(get_db)) -> FileResponse:
     return FileResponse(str(path), media_type="image/jpeg")
 
 
+@router.delete("/{event_id}/clip", status_code=204, dependencies=[Depends(require_admin)])
+def delete_clip(event_id: int, db: Session = Depends(get_db)) -> Response:
+    """Remove the saved video file. The alert itself is kept; only its clip is removed."""
+    row = db.query(AccidentEvent).filter(AccidentEvent.id == event_id).first()
+    if row is None or not row.clip_path:
+        raise HTTPException(status_code=404, detail="Clip not available")
+    if "/" in row.clip_path:   # S3 key, e.g. "incidents/CAM-XXX/42_video_clip_....mp4"
+        s3_clips.delete_clip(row.clip_path)
+    else:
+        path = CLIP_DIR / row.clip_path
+        if path.is_file():
+            path.unlink()
+    row.clip_path = None
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.get("/{event_id}/clip")
 def get_clip(event_id: int, request: Request, db: Session = Depends(get_db)) -> Response:
     """Serve the accident clip with HTTP range request support.
@@ -226,6 +285,13 @@ def get_clip(event_id: int, request: Request, db: Session = Depends(get_db)) -> 
     clip = getattr(row, "clip_path", None) if row else None
     if not clip:
         raise HTTPException(status_code=404, detail="Clip not available")
+
+    if "/" in clip:   # S3 key — the permanent copy, once uploaded and the local file removed
+        url = s3_clips.presigned_url(clip)
+        if url is None:
+            raise HTTPException(status_code=503, detail="Clip storage unavailable")
+        return RedirectResponse(url, status_code=302)
+
     path = CLIP_DIR / clip
     if not path.exists():
         raise HTTPException(status_code=404, detail="Clip file missing on disk")

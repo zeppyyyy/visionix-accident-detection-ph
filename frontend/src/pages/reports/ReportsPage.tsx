@@ -14,12 +14,15 @@ import { ZoneBars }          from './components/ZoneBars'
 import { ResponseTimes }     from './components/ResponseTimes'
 import { CameraHealth }      from './components/CameraHealth'
 import { IncidentList }      from './components/IncidentList'
+import { EvaluationSection } from './components/EvaluationSection'
 import { buildHeadline }     from './lib/headline'
 import { buildReportCsv, csvFilename } from './lib/exportCsv'
 import { downloadCsv }       from './lib/download'
 import { diff, formatMinutes, plural } from './lib/format'
 
-const RANGE_LABEL = { '7D': 'Last 7 days', '30D': 'Last 30 days', '90D': 'Last 90 days' } as const
+const RANGE_DAYS = { '7D': 7, '30D': 30, '90D': 90, '1Y': 365 } as const
+
+const RANGE_LABEL = { '7D': 'Last 7 days', '30D': 'Last 30 days', '90D': 'Last 90 days', '1Y': 'Last 12 months' } as const
 
 const pct     = (v: number | null) => (v == null ? 'n/a' : `${v.toFixed(1)}%`)
 const pctText = (v: number | null) => (v == null ? null : `${v.toFixed(1)}%`)
@@ -59,8 +62,8 @@ export const ReportsPage = () => {
         { label: 'Unresolved incidents', value: String(kpis.unresolvedCount) },
         { label: 'Camera uptime',        value: kpis.cameraCount > 0 ? `${kpis.avgUptime}%` : 'n/a' },
         { label: 'Precision',            value: pct(perf.precision) },
-        { label: 'F1 score (estimate)',  value: pct(perf.f1Score) },
-        { label: 'Recall (estimate)',    value: pct(perf.recallEst) },
+        { label: 'F1 score',             value: pct(perf.f1Score) },
+        { label: 'Recall',               value: pct(perf.recallEst) },
         { label: 'False alarm rate',     value: pct(perf.falseAlarmRate) },
         { label: 'Avg review time',      value: formatMinutes(perf.avgResponseMin) ?? 'n/a' },
       ],
@@ -128,15 +131,15 @@ export const ReportsPage = () => {
                 className="anim-delay-0"
               />
               <AiMetricCard
-                label="F1 score" estimate valueText={pctText(perf.f1Score)}
+                label="F1 score" valueText={pctText(perf.f1Score)}
                 delta={diff(perf.f1Score, perf.prevF1Score)}
-                info="Balances precision and recall: 2·P·R ÷ (P + R). An estimate, because recall here uses a proxy."
+                info="Balances precision and recall: 2·P·R ÷ (P + R). Not measured until recall is."
                 className="anim-delay-1"
               />
               <AiMetricCard
-                label="Recall" estimate valueText={pctText(perf.recallEst)}
+                label="Recall" valueText={pctText(perf.recallEst)}
                 delta={diff(perf.recallEst, perf.prevRecallEst)}
-                info="Confirmed events as a share of all detections: TP ÷ (TP + FP + pending). An upper-bound proxy — true recall needs to know about accidents the system missed."
+                info="Confirmed accidents ÷ true accidents in the reviewed footage. Not measured until a ground-truth review is recorded under Technical evaluation."
                 className="anim-delay-2"
               />
               <AiMetricCard
@@ -168,6 +171,13 @@ export const ReportsPage = () => {
 
           <ReportSection title="Incident log" subtitle="Every incident in this period">
             <IncidentList incidents={incidents} className="anim-delay-1" />
+          </ReportSection>
+
+          <ReportSection
+            title="Technical evaluation"
+            subtitle="Objective metrics for this period. A metric marked Not measured needs the data named on its card."
+          >
+            <EvaluationSection days={RANGE_DAYS[loadedRange]} />
           </ReportSection>
         </div>
       )}

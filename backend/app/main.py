@@ -1,5 +1,7 @@
 import asyncio
+import json
 import os
+import time
 
 # Force RTSP over TCP globally — prevents packet-loss stalls on UDP
 # Low-latency RTSP: TCP transport + disable FFmpeg jitter buffer + short socket timeout
@@ -8,19 +10,22 @@ os.environ.setdefault(
     "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|max_delay;500000|stimeout;5000000",
 )
 
-from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from websockets.exceptions import ConnectionClosed
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.api.v1 import router as api_v1_router
+from app.core.config import settings
 from app.core.error_handlers import validation_exception_handler
 from app.db.session import engine, Base, SessionLocal
+from app.models import auth as _auth_models  # noqa: F401 — registers tables with Base
+from app.models import evaluation as _evaluation_models  # noqa: F401 — registers tables with Base
+from app.services.evaluation_recorder import evaluation_recorder
 from app.models.device import Camera
-from app.models import chat as _chat_models  # noqa: F401 — registers tables with Base
+from app.api.deps import websocket_user
 from app.services.camera_credentials import CredentialError, camera_stream_url
 from app.services.detection.detection_manager import detection_manager
 from app.services.learning.online_learner import online_learner
@@ -58,7 +63,8 @@ app = FastAPI(title="Visionix API", version="1.0.0", description="Visionix Emerg
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.FRONTEND_ORIGINS,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -70,16 +76,6 @@ app.add_middleware(
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
 app.include_router(api_v1_router)
-
-# ── Static media directories — served directly for fast clip & snapshot access ─
-_BASE_DIR = Path(__file__).parents[1]
-for _dir, _name, _prefix in [
-    (_BASE_DIR / "clips",     "clips",     "/clips"),
-    (_BASE_DIR / "snapshots", "snapshots", "/snapshots"),
-]:
-    _dir.mkdir(exist_ok=True)
-    app.mount(_prefix, StaticFiles(directory=str(_dir)), name=_name)
-
 
 def _start_saved_cameras() -> None:
     """Start the reader + detection pipeline for every saved camera so detection never depends on
@@ -105,6 +101,7 @@ async def _startup() -> None:
     loop = asyncio.get_running_loop()   # always the real serving loop
     detection_manager.set_loop(loop)
     online_learner.start()
+    evaluation_recorder.start()
     await loop.run_in_executor(None, _start_saved_cameras)
     print(f"[startup] event loop set: {loop}")
 
@@ -124,6 +121,9 @@ async def ws_test(websocket: WebSocket) -> None:
 # WebSocket registered directly on app to work around Starlette 0.27 nested-router bug
 @app.websocket("/api/v1/detection/ws/{camera_id}")
 async def detection_ws(websocket: WebSocket, camera_id: str) -> None:
+    if websocket_user(websocket) is None:
+        await websocket.close(code=4401)
+        return
     db = SessionLocal()
     try:
         cam = db.query(Camera).filter(Camera.id == camera_id).first()
@@ -131,10 +131,9 @@ async def detection_ws(websocket: WebSocket, camera_id: str) -> None:
             await websocket.close(code=4004)
             return
         stream_url = camera_stream_url(cam)
+        zone_name = cam.zone.name if cam.zone else ""
     finally:
         db.close()
-
-    zone_name = cam.zone.name if cam.zone else ""
 
     await websocket.accept()
     detection_manager.start(camera_id, stream_url, zone_name=zone_name)
@@ -143,7 +142,13 @@ async def detection_ws(websocket: WebSocket, camera_id: str) -> None:
         while True:
             payload = await q.get()
             await websocket.send_text(payload)
-    except WebSocketDisconnect:
+            if '"accidents": []' not in payload:
+                sent_ms = time.time() * 1000
+                emitted_ms = json.loads(payload).get("emitted_at")
+                if emitted_ms:
+                    evaluation_recorder.record_delivery(camera_id, sent_ms - emitted_ms)
+    except (WebSocketDisconnect, ConnectionClosed):
+        # Normal client-side close (tab closed, navigated away) — not an error.
         pass
     finally:
         detection_manager.unsubscribe(camera_id, q)

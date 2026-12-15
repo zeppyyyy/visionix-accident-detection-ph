@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
 import type { IncidentRecord, Severity } from '../data'
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 const SEV_PILL: Record<Severity, string> = {
   critical: 'bg-red-50 text-red-500 border-red-200',

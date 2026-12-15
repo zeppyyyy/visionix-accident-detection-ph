@@ -15,7 +15,8 @@ from app.db.session import SessionLocal
 from app.models.device import AccidentEvent, Alert, DetectionEvent
 
 SNAPSHOT_DIR    = Path(__file__).parents[3] / "snapshots"
-_POST_CLIP_SECS = 6.0   # seconds of post-accident footage captured before saving
+_POST_CLIP_SECS = 15.0  # seconds of post-accident footage captured before saving
+                        # (with CLIP_PRE_SECONDS=15.0, totals a 30s clip: 15s before + 15s after)
 
 
 class EventLogger:
@@ -67,6 +68,7 @@ class EventLogger:
         frame_w:        int,
         frame_h:        int,
         zone_name:      str = "",
+        kind:           str = "collision",   # "collision" | "sudden_stop"
     ) -> None:
         """Persist the accident event and spawn a deferred thread to save the clip.
 
@@ -76,10 +78,15 @@ class EventLogger:
         snapshot_name = self._save_snapshot(camera_id, frame)
 
         vehicle_classes  = [v["class"] for v in vehicles]
-        unique_types     = list(dict.fromkeys(vehicle_classes))  # ordered, deduplicated
         involves_person  = "person" in vehicle_classes
         plates = [v["plate"] for v in vehicles if v.get("plate")]
-        msg = f"Collision: {' vs '.join(vehicle_classes)} on {camera_id}"
+        if kind == "sudden_stop":
+            unique_types = ["Sudden Stop"]
+            subject = vehicle_classes[0] if vehicle_classes else "vehicle"
+            msg = f"Sudden stop: {subject} on {camera_id}"
+        else:
+            unique_types = list(dict.fromkeys(vehicle_classes))  # ordered, deduplicated
+            msg = f"Collision: {' vs '.join(vehicle_classes)} on {camera_id}"
         if plates:
             msg += f" | Plates: {', '.join(plates)}"
 
@@ -128,8 +135,11 @@ class EventLogger:
     # ── internal ─────────────────────────────────────────────────────────────
 
     def _deferred_clip_save(self, camera_id: str, event_id: int) -> None:
-        """Wait for post-accident footage then save the clip and update the DB record."""
-        from app.services.detection.frame_buffer import frame_buffer  # noqa: PLC0415
+        """Wait for post-accident footage, save the clip, upload it to S3, and
+        update the DB record. The local file is deleted once the upload succeeds
+        — S3 is the permanent copy; local disk is just the recording buffer."""
+        from app.services.detection.frame_buffer import frame_buffer, CLIP_DIR  # noqa: PLC0415
+        from app.services import s3_clips  # noqa: PLC0415
 
         time.sleep(_POST_CLIP_SECS)
         total_seconds = settings.CLIP_PRE_SECONDS + _POST_CLIP_SECS
@@ -137,13 +147,26 @@ class EventLogger:
         if not clip_name:
             return
 
+        stored_path = clip_name
+        local_path = CLIP_DIR / clip_name
+        if s3_clips.is_configured():
+            key = s3_clips.object_key(camera_id, event_id, clip_name)
+            if s3_clips.upload_clip(local_path, key):
+                stored_path = key
+                try:
+                    local_path.unlink()
+                except OSError as exc:
+                    print(f"[accident] could not remove local clip after S3 upload: {exc}")
+            else:
+                print(f"[accident] S3 upload failed for event {event_id} — keeping local clip only")
+
         db = SessionLocal()
         try:
             row = db.query(AccidentEvent).filter(AccidentEvent.id == event_id).first()
             if row:
-                row.clip_path = clip_name  # type: ignore[assignment]
+                row.clip_path = stored_path  # type: ignore[assignment]
                 db.commit()
-                print(f"[accident] clip saved for event {event_id}: {clip_name}")
+                print(f"[accident] clip saved for event {event_id}: {stored_path}")
         except Exception:  # noqa: BLE001
             db.rollback()
         finally:

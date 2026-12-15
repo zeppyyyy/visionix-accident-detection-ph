@@ -72,8 +72,9 @@ export const DetectionOverlay = ({
       ctx.setLineDash([])
       ctx.restore()
 
-      // "COLLISION" label centred on zone
-      const label = `⚠ COLLISION ${Math.round(acc.confidence * 100)}%`
+      // Label centred on zone
+      const zoneTitle = acc.kind === 'sudden_stop' ? 'SUDDEN STOP' : 'COLLISION'
+      const label = `⚠ ${zoneTitle} ${Math.round(acc.confidence * 100)}%`
       ctx.font = 'bold 11px/1 monospace'
       const tw = ctx.measureText(label).width
       const lx = rx + rw / 2 - tw / 2 - 6
@@ -118,9 +119,10 @@ export const DetectionOverlay = ({
       ctx.stroke()
 
       // Label
+      const speed = det.speed_px_s != null && det.speed_px_s > 1 ? ` · ${Math.round(det.speed_px_s)}px/s` : ''
       const label = det.plate
-        ? `${det.class.toUpperCase()} · ${det.plate}`
-        : `${det.class.toUpperCase()} ${Math.round(det.confidence * 100)}%`
+        ? `${det.class.toUpperCase()} · ${det.plate}${speed}`
+        : `${det.class.toUpperCase()} ${Math.round(det.confidence * 100)}%${speed}`
       ctx.font = 'bold 10px/1 monospace'
       const tw = ctx.measureText(label).width
       const ph = 16, pw = tw + 8

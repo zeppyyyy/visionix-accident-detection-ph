@@ -50,20 +50,40 @@ if (typeof window !== 'undefined') {
 const _playAlertSound = () => {
   const ctx = _getCtx()
   if (!ctx || ctx.state === 'suspended') return
-  const beep = (t: number, freq: number, dur: number) => {
-    const osc  = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.connect(gain); gain.connect(ctx.destination)
-    osc.type = 'sine'
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.35, t)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur)
-    osc.start(t); osc.stop(t + dur)
+
+  // Two-tone emergency-siren wail (like an ambulance), not a soft beep:
+  // sawtooth (harsh/piercing, not sine) at high gain, sweeping between two
+  // tones continuously for several seconds so it can't be missed or mistaken
+  // for a notification sound.
+  const SIREN_GAIN     = 0.9     // near-max before clipping
+  const TONE_LOW       = 500     // Hz
+  const TONE_HIGH      = 900     // Hz
+  const SWEEP_DUR      = 0.35    // seconds per up/down sweep
+  const TOTAL_DUR      = 4.0     // total siren length
+
+  const osc  = ctx.createOscillator()
+  const gain = ctx.createGain()
+  osc.connect(gain); gain.connect(ctx.destination)
+  osc.type = 'sawtooth'
+
+  const t0 = ctx.currentTime
+  gain.gain.setValueAtTime(SIREN_GAIN, t0)
+  osc.frequency.setValueAtTime(TONE_LOW, t0)   // starting pitch, before any ramps are scheduled
+
+  let t = t0
+  while (t < t0 + TOTAL_DUR) {
+    osc.frequency.linearRampToValueAtTime(TONE_HIGH, t + SWEEP_DUR)
+    t += SWEEP_DUR
+    osc.frequency.linearRampToValueAtTime(TONE_LOW, t + SWEEP_DUR)
+    t += SWEEP_DUR
   }
-  const t = ctx.currentTime
-  beep(t,        880, 0.20)
-  beep(t + 0.25, 880, 0.20)
-  beep(t + 0.50, 660, 0.35)
+
+  // Fade out at the very end instead of a hard stop (avoids a click).
+  gain.gain.setValueAtTime(SIREN_GAIN, t0 + TOTAL_DUR - 0.1)
+  gain.gain.linearRampToValueAtTime(0.0001, t0 + TOTAL_DUR)
+
+  osc.start(t0)
+  osc.stop(t0 + TOTAL_DUR)
 }
 
 export const useDetection = (cameraId: string): CameraDetection => {

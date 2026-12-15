@@ -22,7 +22,10 @@ from .color_detector     import ColorDetector
 from .event_logger       import EventLogger
 from .frame_buffer       import frame_buffer
 from .frame_utils        import ai_copy, cap_width, encode_jpeg, group_by_width, should_run_ai
+from . import mediamtx_bridge
 from .plate_reader       import PlateReader
+from .speed_analyzer     import SpeedAnalyzer
+from app.services.evaluation_recorder import evaluation_recorder
 from .stream_handler     import StreamHandler
 from .vehicle_detector   import VehicleDetector
 
@@ -39,6 +42,8 @@ class DetectionManager:
         self._camera_meta:       dict[str, dict]               = {}   # zone_name etc.
         self._subscribers:       dict[str, set[asyncio.Queue]] = {}
         self._frame_subscribers: Dict[str, Dict[asyncio.Queue, Optional[int]]] = {}
+        self._last_status:       dict[str, str] = {}
+        self._ai_queues:         dict[str, queue.Queue] = {}
         self._lock    = threading.Lock()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
 
@@ -46,6 +51,7 @@ class DetectionManager:
         self._plate_reader       = PlateReader()
         self._logger             = EventLogger()
         self._collision_analyzer = CollisionAnalyzer()
+        self._speed_analyzer     = SpeedAnalyzer()
         self._color_detector     = ColorDetector()
 
     # ── setup ────────────────────────────────────────────────────────────────
@@ -60,11 +66,27 @@ class DetectionManager:
             if camera_id in self._streams:
                 return
             self._camera_meta[camera_id] = {"zone_name": zone_name}
+            # Opt-in demo/testing mode for a controlled, non-road-facing camera
+            # (e.g. an overhead view of a demo prop): background-subtraction
+            # object detection + skip the road-camera depth-consistency check.
+            # Comma-separated camera IDs; empty/unset -> no effect on any camera.
+            import os  # noqa: PLC0415
+            demo_cams = {c.strip() for c in os.getenv("GENERIC_DETECTION_CAMERAS", "").split(",") if c.strip()}
+            if camera_id in demo_cams:
+                self._detector.enable_generic_detection(camera_id)
+                self._collision_analyzer.disable_depth_check(camera_id)
+                print(f"[DetectionManager] {camera_id}: generic object detection enabled "
+                      f"(demo mode, road-camera depth check disabled)")
             frame_q: queue.Queue = queue.Queue(maxsize=1)
             self._frame_queues[camera_id] = frame_q
+            # RTSP cameras: let MediaMTX be the camera's one real reader, and read our
+            # own copy back from its loopback-only republish (see mediamtx_bridge.py).
+            read_url = stream_url
+            if stream_url.lower().startswith("rtsp"):
+                read_url = mediamtx_bridge.ensure_registered(camera_id, stream_url)
             handler = StreamHandler(
                 camera_id=camera_id,
-                stream_url=stream_url,
+                stream_url=read_url,
                 on_frame=lambda f: self._put_frame(frame_q, f),
                 fps_limit=10.0,
                 on_status=lambda online, cid=camera_id: self._on_status(cid, online),
@@ -77,9 +99,38 @@ class DetectionManager:
                 name=f"detect-{camera_id}",
             )
             self._workers[camera_id] = worker
+            ai_q: queue.Queue = queue.Queue(maxsize=1)
+            self._ai_queues[camera_id] = ai_q
+            threading.Thread(target=self._ai_worker, args=(camera_id, ai_q), daemon=True,
+                             name=f"ai-{camera_id}").start()
         handler.start()
         worker.start()
         print(f"[detection] started pipeline for {camera_id} -> {redact_url(stream_url)}")
+
+    def _submit_ai(self, camera_id: str, ai_frame: np.ndarray, hd_frame: np.ndarray) -> None:
+        ai_q = self._ai_queues.get(camera_id)
+        if ai_q is None:
+            return
+        item = (ai_frame, hd_frame)
+        try:
+            ai_q.put_nowait(item)
+        except queue.Full:
+            try:
+                ai_q.get_nowait()
+                ai_q.put_nowait(item)
+            except (queue.Empty, queue.Full):
+                pass
+
+    def _ai_worker(self, camera_id: str, ai_q: queue.Queue) -> None:
+        while True:
+            item = ai_q.get()
+            if item is _SENTINEL:
+                break
+            ai_frame, hd_frame = item
+            try:
+                self._process(camera_id, ai_frame, hd_frame)
+            except Exception as exc:  # noqa: BLE001
+                print(f"[detection] AI error for {camera_id}: {exc}")
 
     def stop(self, camera_id: str) -> None:
         with self._lock:
@@ -87,6 +138,12 @@ class DetectionManager:
             frame_q = self._frame_queues.pop(camera_id, None)
             self._workers.pop(camera_id, None)
             self._camera_meta.pop(camera_id, None)
+            ai_q = self._ai_queues.pop(camera_id, None)
+        if ai_q:
+            try:
+                ai_q.put_nowait(_SENTINEL)
+            except queue.Full:
+                pass
         if handler:
             handler.stop()
         if frame_q:
@@ -114,7 +171,7 @@ class DetectionManager:
                 subs.discard(q)
 
     def subscribe_frames(self, camera_id: str, width: Optional[int] = None) -> asyncio.Queue:
-        q: asyncio.Queue = asyncio.Queue(maxsize=5)
+        q: asyncio.Queue = asyncio.Queue(maxsize=1)
         with self._lock:
             self._frame_subscribers.setdefault(camera_id, {})[q] = width
         return q
@@ -126,12 +183,21 @@ class DetectionManager:
                 subs.pop(q, None)
 
     def _on_status(self, camera_id: str, online: bool) -> None:
+        status = "online" if online else "offline"
+        if self._last_status.get(camera_id) == status:
+            return
+        self._last_status[camera_id] = status
+
         def _persist() -> None:
             from app.db.session import SessionLocal  # noqa: PLC0415
             from app.repositories.device_repository import DeviceRepository  # noqa: PLC0415
+            from app.models.evaluation import CameraStatusEvent  # noqa: PLC0415
             db = SessionLocal()
             try:
-                DeviceRepository(db).update_camera_status(camera_id, "online" if online else "offline")
+                DeviceRepository(db).update_camera_status(camera_id, status)
+                db.add(CameraStatusEvent(camera_id=camera_id, status=status,
+                                         changed_at=datetime.now(timezone.utc).replace(tzinfo=None)))
+                db.commit()
             except Exception:  # noqa: BLE001
                 db.rollback()
             finally:
@@ -184,33 +250,44 @@ class DetectionManager:
                 now = time.monotonic()
                 if should_run_ai(now, last_ai, settings.AI_MAX_FPS):
                     last_ai = now
-                    self._process(camera_id, ai_copy(frame), frame)   # AI sees a 640px copy
+                    self._submit_ai(camera_id, ai_copy(frame), frame)   # AI sees a 640px copy, off the preview thread
             except Exception as exc:  # noqa: BLE001
                 print(f"[detection] worker error for {camera_id}: {exc}")
 
     # ── frame processing ─────────────────────────────────────────────────────
 
     def _process(self, camera_id: str, frame: np.ndarray, hd_frame: np.ndarray) -> None:
+        t0 = time.perf_counter()
         h, w = frame.shape[:2]
         zone_name = self._camera_meta.get(camera_id, {}).get("zone_name", "")
 
-        raw = self._detector.detect(frame)
+        raw = self._detector.detect(frame, camera_id=camera_id)
 
         results: list[dict] = []
+        vehicle_crops = 0
         for det in raw:
             x1, y1, x2, y2 = det.bbox
             plate = ""
             if (x2 - x1) >= 50 and (y2 - y1) >= 30:
+                vehicle_crops += 1
                 crop  = frame[y1:y2, x1:x2]
                 plate = self._plate_reader.extract(crop)
+                if plate:
+                    evaluation_recorder.record_plate(camera_id, plate, x2 - x1)
             results.append({
                 "class":      det.class_name,
                 "confidence": det.confidence,
                 "bbox":       list(det.bbox),
                 "plate":      plate,
+                "track_id":   det.track_id,
             })
 
-        _, collisions = self._collision_analyzer.analyze(camera_id, results)
+        tracks, collisions = self._collision_analyzer.analyze(camera_id, results)
+
+        speed_by_track = {t.track_id: t.speed_px_s() for t in tracks}
+        for det in results:
+            tid = det.get("track_id")
+            det["speed_px_s"] = round(speed_by_track[tid], 1) if tid in speed_by_track else None
 
         has_collision = bool(collisions)
 
@@ -256,12 +333,17 @@ class DetectionManager:
             )
             if status is None:
                 continue   # confidence too low — drop entirely
+            self._collision_analyzer.mark_alerted(camera_id)
+            evaluation_recorder.record_alert(camera_id, (time.perf_counter() - t0) * 1000)
 
-            # Push confirmed accident crop as positive pseudo-label
-            x1, y1, x2, y2 = col.collision_bbox
-            acc_crop = frame[max(0, y1):max(0, y2), max(0, x1):max(0, x2)]
-            if acc_crop.size > 0:
-                replay_buffer.push(acc_crop, 1)
+            # NOTE: do NOT push this crop into the replay buffer here. The
+            # heuristic/CNN just flagged it — that is a *prediction*, not a
+            # ground-truth label. Pushing it as label=1 before human review
+            # would let the online learner reinforce its own false positives.
+            # The real label arrives from a human reviewer via the PATCH
+            # /accidents/{id}/review endpoint (see _learn_from_review in
+            # app/api/v1/accidents.py), which pushes label=1 only on "confirm"
+            # and label=0 only on "reject".
 
             # Enrich vehicles with color and matching plate
             for v in col.vehicles:
@@ -290,6 +372,21 @@ class DetectionManager:
                 "collision_bbox": list(col.collision_bbox),
                 "vehicles":       col.vehicles,
                 "zone_name":      zone_name,
+                "kind":           "collision",
+            })
+
+        for ev in self._speed_analyzer.check(camera_id, tracks, now=time.monotonic()):
+            vehicles = [{"class": ev.class_name, "plate": "", "color": "",
+                         "bbox": list(ev.bbox), "track_id": ev.track_id}]
+            threading.Thread(
+                target=self._logger.log_accident,
+                args=(camera_id, "pending", vehicles, ev.bbox, 0.5, hd_frame.copy(), w, h),
+                kwargs={"zone_name": zone_name, "kind": "sudden_stop"},
+                daemon=True,
+            ).start()
+            accident_payloads.append({
+                "status": "pending", "confidence": 0.5, "collision_bbox": list(ev.bbox),
+                "vehicles": vehicles, "zone_name": zone_name, "kind": "sudden_stop",
             })
 
         threading.Thread(
@@ -301,10 +398,12 @@ class DetectionManager:
         payload = json.dumps({
             "camera_id":  camera_id,
             "timestamp":  datetime.now(timezone.utc).isoformat(),
+            "emitted_at": time.time() * 1000,
             "frame_size": [w, h],
             "detections": results,
             "accidents":  accident_payloads,
         })
+        evaluation_recorder.record_frame(camera_id, (time.perf_counter() - t0) * 1000, vehicle_crops)
         self._enqueue(camera_id, payload)
 
     def _enqueue(self, camera_id: str, payload: str) -> None:
@@ -331,7 +430,11 @@ class DetectionManager:
             try:
                 q.put_nowait(jpeg_bytes)
             except asyncio.QueueFull:
-                pass
+                try:
+                    q.get_nowait()
+                    q.put_nowait(jpeg_bytes)
+                except (asyncio.QueueEmpty, asyncio.QueueFull):
+                    pass
 
 
 detection_manager = DetectionManager()

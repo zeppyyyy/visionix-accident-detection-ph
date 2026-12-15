@@ -3,7 +3,7 @@ import type { TimeRange } from '../data'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 import { ExportMenu } from './ExportMenu'
 
-const RANGES: TimeRange[] = ['7D', '30D', '90D']
+const RANGES: TimeRange[] = ['7D', '30D', '90D', '1Y']
 
 interface Props {
   range:          TimeRange

@@ -9,7 +9,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.device import AccidentEvent, Camera, Responder
+from app.models.device import AccidentEvent, Camera, DetectionEvent, Responder
 from app.schemas.reports import (
     AlertResponse, DashboardMetrics, PendingResponse, ResponderResponse,
 )
@@ -66,7 +66,7 @@ def _day_counts(
     return counts
 
 
-def _accuracy_trend(db: Session, days: int = 7) -> list[float]:
+def _accuracy_trend(db: Session, days: int = 7) -> list[float | None]:
     now   = datetime.now(timezone.utc)
     trend = []
     for i in range(days - 1, -1, -1):
@@ -82,9 +82,21 @@ def _accuracy_trend(db: Session, days: int = 7) -> list[float]:
             AccidentEvent.detected_at <  end,
             AccidentEvent.status == "rejected",
         ).scalar() or 0
-        acc = round((1 - rejected / reviewed) * 100, 1) if reviewed else 100.0
-        trend.append(acc)
+        trend.append(round((1 - rejected / reviewed) * 100, 1) if reviewed else None)
     return trend
+
+
+def _detections_by_day(db: Session, days: int) -> list[int]:
+    now    = datetime.now(timezone.utc)
+    counts = []
+    for i in range(days - 1, -1, -1):
+        start = (now - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
+        end   = start + timedelta(days=1)
+        counts.append(db.query(func.count(DetectionEvent.id)).filter(
+            DetectionEvent.detected_at >= start,
+            DetectionEvent.detected_at <  end,
+        ).scalar() or 0)
+    return counts
 
 
 @router.get("/metrics", response_model=DashboardMetrics)
@@ -161,6 +173,7 @@ def get_metrics(db: Session = Depends(get_db)):
         detectionEvents=total_events,
         falsePositiveRate=fp_rate,
         accuracyTrend=accuracy_trend,
+        detectionsByDay=_detections_by_day(db, 7),
     )
 
 

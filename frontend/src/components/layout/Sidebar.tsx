@@ -92,13 +92,13 @@ const MobileTabButton = ({
   return (
     <button
       onClick={onClick}
-      className={`relative flex flex-col items-center justify-center gap-0.5 px-2 py-1
+      className={`relative flex flex-col items-center justify-center gap-0.5 px-2 min-h-[44px]
         flex-1 min-w-0 transition-colors ${
         isActive ? 'text-[#00b3b3]' : 'text-white/50 active:text-white/80'
       }`}
     >
-      <Icon style={{ fontSize: 22 }} />
-      <span className="text-[9px] font-medium truncate leading-none">{item.label}</span>
+      <Icon style={{ fontSize: 26 }} />
+      <span className="text-[10px] font-medium truncate leading-none">{item.label}</span>
       {badge > 0 && (
         <span className="absolute top-0.5 right-2 min-w-[14px] h-[14px] flex items-center
           justify-center rounded-full bg-red-500 text-white text-[8px] font-bold px-0.5">
@@ -164,8 +164,9 @@ export const Sidebar = () => {
       </aside>
 
       {/* ── Mobile bottom navigation ──────────────────────────────────── */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#2B2B2B] h-14
-        flex items-center border-t border-white/10 safe-bottom">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#2B2B2B]
+        h-[calc(54px_+_env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]
+        flex items-start pt-1.5 border-t border-white/10">
         {coreNavItems.map((item) => (
           <MobileTabButton
             key={item.id}

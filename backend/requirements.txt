@@ -9,6 +9,7 @@ psycopg2-binary==2.9.9
 alembic==1.16.5
 cryptography>=42.0.0
 boto3==1.42.97
+bcrypt>=4.0.0
 
 # ── Computer vision ────────────────────────────────────────────────────────────
 # Use headless variant — GUI libs break ultralytics in server environments

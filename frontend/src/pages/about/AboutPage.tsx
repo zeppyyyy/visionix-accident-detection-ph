@@ -106,7 +106,7 @@ const Label = ({ children }: { children: string }) => (
 )
 
 export const AboutPage = () => (
-  <div className="fixed top-16 left-0 right-0 bottom-14 lg:top-[6rem] lg:left-[5rem] lg:right-4 lg:bottom-4 overflow-y-auto scrollbar-thin-minimal card-enter anim-delay-0">
+  <div className="fixed top-[calc(4rem_+_env(safe-area-inset-top))] left-0 right-0 bottom-[calc(54px_+_env(safe-area-inset-bottom))] lg:top-[6rem] lg:left-[5rem] lg:right-4 lg:bottom-4 overflow-y-auto scrollbar-thin-minimal card-enter anim-delay-0">
     <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-16 pb-20">
 
       {/* ── Hero ── */}

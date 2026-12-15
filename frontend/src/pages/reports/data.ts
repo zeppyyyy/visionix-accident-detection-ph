@@ -1,5 +1,5 @@
 // Types only — all values come from the API via useReportsData
-export type TimeRange    = '7D' | '30D' | '90D'
+export type TimeRange    = '7D' | '30D' | '90D' | '1Y'
 export type Severity     = 'critical' | 'warning' | 'resolved'
 export type CameraStatus = 'online' | 'degraded' | 'offline'
 

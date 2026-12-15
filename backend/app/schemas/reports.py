@@ -66,7 +66,8 @@ class DashboardMetrics(BaseModel):
     avgResolutionHrs:    float
     detectionEvents:     int
     falsePositiveRate:   float
-    accuracyTrend:       list[float]
+    accuracyTrend:       list[Optional[float]]
+    detectionsByDay:     list[int] = []
 
 
 class MonitoringAlert(BaseModel):
@@ -114,31 +115,3 @@ class ReportsData(BaseModel):
     zones:        list[dict]
     responseDist: list[dict]
 
-
-class MapCamera(BaseModel):
-    id:        str
-    name:      str
-    zone:      str
-    status:    str
-    lat:       Optional[float]
-    lng:       Optional[float]
-    streamUrl: str
-    protocol:  str
-
-
-class MapIncident(BaseModel):
-    id:          str
-    title:       str
-    description: Optional[str]
-    severity:    str
-    camera:      str
-    lat:         Optional[float]
-    lng:         Optional[float]
-    time:        str
-    active:      bool
-
-
-class MapZone(BaseModel):
-    id:           int
-    name:         str
-    camera_count: int

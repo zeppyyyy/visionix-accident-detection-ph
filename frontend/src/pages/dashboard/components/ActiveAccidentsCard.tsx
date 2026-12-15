@@ -26,7 +26,7 @@ export const ActiveAccidentsCard = ({
         <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.08em]">
           Active Incidents
         </span>
-        <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+        <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
           active ? 'text-red-600 bg-red-50' : 'text-emerald-700 bg-emerald-50'
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${active ? 'bg-red-500 animate-pulse' : 'bg-emerald-400'}`} />

@@ -116,7 +116,13 @@ def build_client():
         finally:
             db.close()
 
+    from app.api.deps import get_current_user
+    from app.models.auth import ROLE_ADMIN, STATUS_ACTIVE, User
+
+    fake_admin = User(id=1, email="admin@test.local", password_hash="x", role=ROLE_ADMIN, status=STATUS_ACTIVE)
+
     app = FastAPI()
     app.include_router(devices_module.router, prefix="/api/v1")
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: fake_admin
     return SyncClient(app), manager, Session, devices_module

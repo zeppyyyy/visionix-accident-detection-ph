@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.config import settings as _settings
 from app.db.session import get_db
 from app.models.device import AccidentEvent, Camera
+from app.models.evaluation import EvaluationRecord
 from app.schemas.reports import (
     CameraPerf, DayPoint, IncidentRecord, ReportsData,
     PerformanceData, PerfPoint,
@@ -41,7 +41,7 @@ _SEVERITY_MAP = {
 
 
 def _range_days(range_str: str) -> int:
-    return {"7D": 7, "30D": 30, "90D": 90}.get(range_str, 7)
+    return {"7D": 7, "30D": 30, "90D": 90, "1Y": 365}.get(range_str, 7)
 
 
 def _period_bounds(days: int, offset: int = 0):
@@ -110,22 +110,24 @@ def _trend_points(db: Session, start: datetime, end: datetime, days: int) -> lis
             points.append(DayPoint(label=label, value=cnt))
             current = nxt
     else:
-        current, w = start, 1
-        while current < end and w <= 13:
-            nxt = current + timedelta(weeks=1)
+        # Buckets of a week (90 days or less) or a month (one year), covering the whole window.
+        bucket = timedelta(weeks=1) if days <= 90 else timedelta(days=30)
+        prefix = "W" if days <= 90 else "M"
+        current, n = start, 1
+        while current < end:
+            nxt = current + bucket
             cnt = db.query(func.count(AccidentEvent.id)).filter(
                 AccidentEvent.detected_at >= current,
                 AccidentEvent.detected_at <  nxt,
             ).scalar() or 0
-            points.append(DayPoint(label=f"W{w}", value=cnt))
-            current = nxt
-            w += 1
+            points.append(DayPoint(label=f"{prefix}{n}", value=cnt))
+            current, n = nxt, n + 1
     return points
 
 
 @router.get("/data", response_model=ReportsData)
 def get_reports_data(
-    range: str = Query("7D", pattern="^(7D|30D|90D)$"),
+    range: str = Query("7D", pattern="^(7D|30D|90D|1Y)$"),
     db:    Session = Depends(get_db),
 ):
     days          = _range_days(range)
@@ -278,9 +280,20 @@ def _avg_response(ev_list: list) -> float | None:
     return round(sum(diffs) / len(diffs), 1) if diffs else None
 
 
+def _true_incidents(db: Session, start: datetime, end: datetime) -> int:
+    row = (
+        db.query(EvaluationRecord)
+        .filter(EvaluationRecord.kind == "ground_truth_review",
+                EvaluationRecord.recorded_at >= start, EvaluationRecord.recorded_at < end)
+        .order_by(EvaluationRecord.recorded_at.desc())
+        .first()
+    )
+    return int(row.value_number) if row and row.value_number else 0
+
+
 @router.get("/performance", response_model=PerformanceData)
 def get_performance(
-    range: str = Query("7D", pattern="^(7D|30D|90D)$"),
+    range: str = Query("7D", pattern="^(7D|30D|90D|1Y)$"),
     db:    Session = Depends(get_db),
 ):
     days          = _range_days(range)
@@ -301,25 +314,29 @@ def get_performance(
     tp, fp, pending = _perf_counts(events)
     total           = tp + fp + pending
 
+    # Recall needs the true number of accidents in the reviewed footage (a ground-truth review
+    # record). Without one it is not measured, matching the technical evaluation.
     precision        = _pct(tp, tp + fp)
-    recall_est       = _pct(tp, total)          # TP/(TP+FP+pending): confirmed fraction of all detections
+    true_incidents   = _true_incidents(db, start, end)
+    recall_est       = _pct(tp, true_incidents) if true_incidents else None
     false_alarm_rate = _pct(fp, tp + fp)        # FDR: FP/(TP+FP); true FPR needs TN
     f1_score         = _f1(precision, recall_est)
     avg_rt           = _avg_response(events)
 
     ptp, pfp, _pp   = _perf_counts(prev_events)
+    prev_true       = _true_incidents(db, pstart, pend)
     prev_prec        = _pct(ptp, ptp + pfp)
-    prev_recall_est  = _pct(ptp, ptp + pfp + _pp)
+    prev_recall_est  = _pct(ptp, prev_true) if prev_true else None
     prev_far         = _pct(pfp, ptp + pfp)
     prev_f1          = _f1(prev_prec, prev_recall_est)
 
     # Daily/weekly precision + response-time trend
     day_labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    step       = timedelta(days=1) if days <= 30 else timedelta(weeks=1)
+    step       = timedelta(days=1) if days <= 30 else (timedelta(weeks=1) if days <= 90 else timedelta(days=30))
     prec_trend: list[PerfPoint] = []
     rt_trend:   list[PerfPoint] = []
     current, w = start, 1
-    while current < end and w <= 93:          # cap at ~13 weekly steps
+    while current < end and w <= (13 if days <= 90 else 12):   # ~13 weekly or 12 monthly steps
         nxt = current + step
         # filter already-loaded list in Python (avoids N extra DB round-trips)
         chunk = [
@@ -332,7 +349,7 @@ def get_performance(
         label = (
             day_labels[current.weekday()] if days == 7
             else f"{current.month}/{current.day}" if days <= 30
-            else f"W{w}"
+            else f"W{w}" if days <= 90 else f"M{w}"
         )
         prec_trend.append(PerfPoint(label=label, value=_pct(c_tp, c_tp + c_fp)))
         rt_trend.append(PerfPoint(label=label, value=_avg_response(chunk)))

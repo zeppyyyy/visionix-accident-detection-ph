@@ -38,7 +38,8 @@ const EMPTY_METRICS: DashboardMetrics = {
   avgResolutionHrs:    0,
   detectionEvents:     0,
   falsePositiveRate:   0,
-  accuracyTrend:       [0, 0, 0, 0, 0, 0, 0],
+  accuracyTrend:       [null, null, null, null, null, null, null],
+  detectionsByDay:     [0, 0, 0, 0, 0, 0, 0],
 }
 
 export const useDashboardData = (): DashboardData => {

@@ -97,7 +97,7 @@ class FrameBuffer:
     Call save_clip() when an accident is detected to write an MP4.
     """
 
-    def __init__(self, buffer_seconds: float = 20.0, fps: float = 10.0) -> None:
+    def __init__(self, buffer_seconds: float = 40.0, fps: float = 10.0) -> None:
         self._buffer_seconds = buffer_seconds
         self._fps            = fps
         # camera_id → deque[(monotonic_time, frame)]
@@ -138,12 +138,15 @@ class FrameBuffer:
             dt       = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H%M%S")
             filename = f"video_clip_{dt}.mp4"
             path     = CLIP_DIR / filename
-            h, w     = frames[0].shape[:2]
-            fourcc   = cv2.VideoWriter_fourcc(*"mp4v")
-            writer   = cv2.VideoWriter(str(path), fourcc, self._fps, (w, h))
+            h, w   = frames[0].shape[:2]
+            writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"avc1"), self._fps, (w, h))
             if not writer.isOpened():
-                print(f"[frame_buffer] VideoWriter failed to open for {filename}")
-                return None
+                # avc1 (H.264) is what browsers can actually play; mp4v (MPEG-4 Part 2)
+                # almost never does, so it's only a last resort when avc1 won't open.
+                writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), self._fps, (w, h))
+                if not writer.isOpened():
+                    print(f"[frame_buffer] VideoWriter failed to open for {filename}")
+                    return None
             for frame in frames:
                 writer.write(frame)
             writer.release()

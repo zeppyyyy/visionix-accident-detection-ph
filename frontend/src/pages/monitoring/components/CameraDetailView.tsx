@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import {
   EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined,
@@ -7,7 +7,9 @@ import {
 } from '@mui/icons-material'
 import { useDevices }                       from '../../../contexts/DeviceContext'
 import { useDetection }                    from '../../../contexts/DetectionContext'
-import { deleteCamera, getCameraStreamUrl } from '../../../api/devices'
+import { deleteCamera, getCameraStreamUrl, getCameraWebrtcUrl } from '../../../api/devices'
+import { useAuth } from '../../../contexts/AuthContext'
+import { WhepPlayer } from '../../../components/WhepPlayer'
 import { DetectionOverlay }                from '../../../components/detection/DetectionOverlay'
 import { DetectionPanel }      from '../../../components/detection/DetectionPanel'
 import type { MonitoringAlert } from '../hooks/useMonitoringAlerts'
@@ -33,6 +35,7 @@ const Row = ({ icon, label, value }: { icon: ReactNode; label: string; value: st
 )
 
 export const CameraDetailView = ({ camera, onClose, onRemove, alerts = [] }: CameraDetailViewProps) => {
+  const { hasRole } = useAuth()
   const { cameras, refresh } = useDevices()
   const cam = cameras.find((c) => c.id === camera)
 
@@ -44,6 +47,7 @@ export const CameraDetailView = ({ camera, onClose, onRemove, alerts = [] }: Cam
   const [deleteError,   setDeleteError]   = useState<string | null>(null)
   const [streamLoaded,  setStreamLoaded]  = useState(false)
   const [streamErrored, setStreamErrored] = useState(false)
+  const [webrtcFailed,  setWebrtcFailed]  = useState(false)   // LAN-only path; falls back to MJPEG if unreachable
 
   const handleDelete = async () => {
     setDeleting(true)
@@ -64,6 +68,21 @@ export const CameraDetailView = ({ camera, onClose, onRemove, alerts = [] }: Cam
   const styleKey = status in STATUS_STYLE ? status : 'online'
   const c        = STATUS_STYLE[styleKey]
   const proxyUrl = getCameraStreamUrl(camera)
+
+  // `cam.status` only reflects the backend's RTSP connection to the camera — the
+  // viewer's own WebRTC/MJPEG connection can drop for its own reasons (a brief network
+  // hiccup, a WHEP session timing out) with the camera itself never going offline, so
+  // a reset keyed only on that status transition misses most real-world recoveries.
+  // Instead, retry on a timer whenever the view is actually stuck in "No Signal."
+  useEffect(() => {
+    if (!streamErrored) return
+    const id = setInterval(() => {
+      setStreamErrored(false)
+      setWebrtcFailed(false)
+      setStreamLoaded(false)
+    }, 8000)
+    return () => clearInterval(id)
+  }, [streamErrored])
 
   const camAlerts = alerts.filter((a) => a.camera === cam?.display_name || a.camera === camera)
   const hasAlert  = camAlerts.length > 0
@@ -102,8 +121,20 @@ export const CameraDetailView = ({ camera, onClose, onRemove, alerts = [] }: Cam
         {/* Feed */}
         <div className="flex-1 relative bg-[#141414] rounded-xl overflow-hidden min-h-0">
 
-          {/* Backend MJPEG proxy — works for both HTTP and RTSP */}
-          {cam && !streamErrored && (
+          {/* Low-latency WebRTC via the local MediaMTX relay — LAN only for now */}
+          {cam && !streamErrored && !webrtcFailed && (
+            <WhepPlayer
+              key={camera}
+              whepUrl={getCameraWebrtcUrl(camera)}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${streamLoaded ? 'opacity-100' : 'opacity-0'}`}
+              onLoadStart={() => setStreamLoaded(true)}
+              onLoad={() => setStreamLoaded(true)}
+              onError={() => { setStreamLoaded(false); setWebrtcFailed(true) }}
+            />
+          )}
+
+          {/* Backend MJPEG proxy — fallback when WebRTC can't be reached (e.g. over the tunnel) */}
+          {cam && !streamErrored && webrtcFailed && (
             <img
               src={proxyUrl}
               alt={displayName}
@@ -358,16 +389,18 @@ export const CameraDetailView = ({ camera, onClose, onRemove, alerts = [] }: Cam
                 <EditOutlined style={{ fontSize: 14 }} />
                 Rename
               </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                className="flex items-center justify-center gap-1.5 text-xs font-medium
-                  text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg px-3 py-2
-                  transition-colors"
-              >
-                <DeleteOutlined style={{ fontSize: 14 }} />
-                Remove
-              </button>
+              {hasRole('admin') && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="flex items-center justify-center gap-1.5 text-xs font-medium
+                    text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg px-3 py-2
+                    transition-colors"
+                >
+                  <DeleteOutlined style={{ fontSize: 14 }} />
+                  Remove
+                </button>
+              )}
             </div>
           )}
         </div>

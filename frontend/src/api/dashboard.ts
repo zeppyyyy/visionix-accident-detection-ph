@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`)
@@ -21,7 +21,8 @@ export interface DashboardMetrics {
   avgResolutionHrs:  number
   detectionEvents:   number
   falsePositiveRate: number
-  accuracyTrend:     number[]
+  accuracyTrend:     (number | null)[]
+  detectionsByDay:   number[]
 }
 
 export interface AlertItem {

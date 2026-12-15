@@ -11,7 +11,7 @@ interface CardProps {
 export const Card = ({ children, padded = true, className = '', style }: CardProps) => (
   <div
     className={`bg-white rounded-2xl border border-gray-100 shadow-sm ${
-      padded ? 'p-4' : ''
+      padded ? 'p-4 sm:p-5' : ''
     } ${className}`}
     style={style}
   >

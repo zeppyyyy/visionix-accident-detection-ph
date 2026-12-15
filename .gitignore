@@ -56,3 +56,12 @@ Thumbs.db
 /SPRINT_BACKLOG.md
 /CLAUDE.md
 /prompts/
+
+# Local artifacts — training runs, logs, datasets, binaries
+backend/logs/
+backend/runs/
+backend/kernel.errors.txt
+backend/openh264-*.dll
+backend/ai/scripts/Visionix.code-workspace
+frontend/public/visionix_logo.ai
+vehicle_type/

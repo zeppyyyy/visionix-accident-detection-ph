@@ -1,6 +1,6 @@
 import type { AccidentVehicle } from './detection'
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export interface StoredAccident {
   id:                  number
@@ -22,11 +22,25 @@ export interface StoredAccident {
 
 export type ReviewAction = 'confirm' | 'reject' | 'escalate' | 'clear' | 'dispatch'
 
-export const fetchAccidents = (params?: { limit?: number; camera_id?: string; status?: string }) => {
+export interface FetchAccidentsParams {
+  limit?:     number
+  camera_id?: string
+  status?:    string
+  since?:     string            // ISO instant, inclusive
+  until?:     string            // ISO instant, exclusive
+  order?:     'newest' | 'oldest'
+  has_clip?:  boolean
+}
+
+export const fetchAccidents = (params?: FetchAccidentsParams) => {
   const q = new URLSearchParams()
   if (params?.limit)     q.set('limit',     String(params.limit))
   if (params?.camera_id) q.set('camera_id', params.camera_id)
   if (params?.status)    q.set('status',    params.status)
+  if (params?.since)     q.set('since',     params.since)
+  if (params?.until)     q.set('until',     params.until)
+  if (params?.order)     q.set('order',     params.order)
+  if (params?.has_clip)  q.set('has_clip',  'true')
   return fetch(`${BASE}/api/v1/accidents?${q}`)
     .then((r) => r.json() as Promise<StoredAccident[]>)
 }
@@ -50,10 +64,12 @@ export const reviewAccident = (id: number, action: ReviewAction) =>
     body:    JSON.stringify({ action }),
   }).then((r) => r.json() as Promise<StoredAccident>)
 
-// Prefer the direct static path (no DB round-trip, faster).
-// Falls back to the API endpoint when only the numeric id is known.
-export const getSnapshotUrl = (id: number, snapshotPath?: string | null) =>
-  snapshotPath ? `${BASE}/snapshots/${snapshotPath}` : `${BASE}/api/v1/accidents/${id}/snapshot`
+export const getSnapshotUrl = (id: number, _snapshotPath?: string | null) =>
+  `${BASE}/api/v1/accidents/${id}/snapshot`
 
-export const getClipUrl = (id: number, clipPath?: string | null) =>
-  clipPath ? `${BASE}/clips/${clipPath}` : `${BASE}/api/v1/accidents/${id}/clip`
+export const deleteClip = (id: number) =>
+  fetch(`${BASE}/api/v1/accidents/${id}/clip`, { method: 'DELETE', credentials: 'same-origin' })
+    .then((r) => { if (!r.ok) throw new Error('Could not delete this clip.') })
+
+export const getClipUrl = (id: number, _clipPath?: string | null) =>
+  `${BASE}/api/v1/accidents/${id}/clip`

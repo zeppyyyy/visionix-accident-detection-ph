@@ -1,11 +1,14 @@
-const BASE    = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-const WS_BASE = BASE.replace(/^http/, 'ws')
+const BASE    = import.meta.env.VITE_API_URL ?? ''
+const WS_BASE = BASE
+  ? BASE.replace(/^http/, 'ws')
+  : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
 
 export interface DetectionResult {
-  class:      string
-  confidence: number
-  bbox:       [number, number, number, number]  // [x1, y1, x2, y2] in frame coords
-  plate:      string
+  class:       string
+  confidence:  number
+  bbox:        [number, number, number, number]  // [x1, y1, x2, y2] in frame coords
+  plate:       string
+  speed_px_s?: number | null   // pixels/second; null until the vehicle has a tracked history
 }
 
 export interface AccidentVehicle {
@@ -22,6 +25,7 @@ export interface AccidentDetection {
   collision_bbox: [number, number, number, number]
   vehicles:       AccidentVehicle[]
   zone_name:      string
+  kind?:          'collision' | 'sudden_stop'
 }
 
 export interface DetectionFrame {

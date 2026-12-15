@@ -27,7 +27,7 @@ export const ResolvedCasesCard = ({
         <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.08em]">
           Resolved Cases
         </span>
-        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
           {count > 0 ? `↑ ${count} this month` : 'None this month'}
         </span>
       </div>

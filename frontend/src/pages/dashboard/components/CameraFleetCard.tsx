@@ -17,7 +17,7 @@ export const CameraFleetCard = ({ online, offline, className = '' }: CameraFleet
         <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.08em]">
           Camera Fleet
         </span>
-        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
           uptime === 100 ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50'
         }`}>
           {uptime}% uptime

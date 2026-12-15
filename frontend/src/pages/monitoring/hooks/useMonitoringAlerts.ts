@@ -13,7 +13,7 @@ export interface MonitoringAlert {
 export const useMonitoringAlerts = () => {
   const recent = useRecentAccidents()
   const [toast, setToast]   = useState<MonitoringAlert | null>(null)
-  const timerRef = useRef<ReturnType<typeof setTimeout>>()
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const seenRef  = useRef(new Set<string>())
 
   useEffect(() => {
@@ -26,8 +26,7 @@ export const useMonitoringAlerts = () => {
 
     const desc =
       latest.event.vehicles
-        ?.map((v: { color?: string; class?: string }) =>
-          [v.color, v.class].filter(Boolean).join(' '))
+        ?.map((v) => [v.color, v.class].filter(Boolean).join(' '))
         .join(' vs ') || 'Vehicle collision'
 
     setToast({ id: key, camera: latest.cameraId, type: desc, severity: 'critical' })

@@ -1,62 +1,49 @@
-import { Card } from '@mui/material'
-import { LoginForm } from './components/LoginForm'
+import { useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AuthError } from '../../api/auth'
+import { useAuth } from '../../contexts/AuthContext'
+import { AuthShell, ErrorNote, Field, PrimaryButton } from './AuthShell'
 
 export const LoginPage = () => {
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+
+  const [email, setEmail]       = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError]       = useState<string | null>(null)
+  const [busy, setBusy]         = useState(false)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      await signIn(email, password)
+      navigate(from, { replace: true })
+    } catch (err) {
+      setError(err instanceof AuthError ? err.message : 'Could not reach the server. Check your connection.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center px-4 py-12">
-      {/* Background Elements */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-blue-100 rounded-full opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-100 rounded-full opacity-20 translate-x-1/2 translate-y-1/2"></div>
-
-      {/* Main Content */}
-      <div className="w-full max-w-md relative z-10">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-blue-700 rounded-full mb-4 shadow-lg">
-            <svg
-              className="w-8 h-8 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
-          <p className="text-gray-600 text-sm">Sign in to your account to continue</p>
-        </div>
-
-        {/* Login Card */}
-        <Card
-          className="p-8 shadow-xl border border-gray-100"
-          sx={{
-            borderRadius: '12px',
-            boxShadow: '0 10px 40px rgba(0, 0, 0, 0.08)',
-          }}
-        >
-          <LoginForm />
-        </Card>
-
-        {/* Footer */}
-        <div className="mt-8 text-center text-xs text-gray-400">
-          <p>
-            By signing in, you agree to our{' '}
-            <a href="#" className="text-primary hover:underline">
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a href="#" className="text-primary hover:underline">
-              Privacy Policy
-            </a>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthShell title="Sign in" subtitle="Use your Visionix account email and password.">
+      <form onSubmit={submit} className="space-y-5">
+        <Field id="email" label="Email" type="email" inputMode="email" autoComplete="email"
+          value={email} onChange={setEmail} />
+        <Field id="password" label="Password" type="password" autoComplete="current-password"
+          value={password} onChange={setPassword} />
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <PrimaryButton disabled={busy || !email || !password}>{busy ? 'Signing in…' : 'Sign in'}</PrimaryButton>
+      </form>
+      <p className="mt-6 text-center text-[15px] text-gray-500">
+        New to Visionix?{' '}
+        <Link to="/signup" className="font-medium text-[#008080] hover:underline">Create an account</Link>
+      </p>
+    </AuthShell>
   )
 }
 
